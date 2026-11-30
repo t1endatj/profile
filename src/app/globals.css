@@ -160,6 +160,10 @@ button:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 7px
 .cloud-upper { z-index: 0; }
 .cloud-upper--left { width: 8.5%; aspect-ratio: 185 / 83; left: 34%; top: 18%; }
 .cloud-upper--center { width: 14%; aspect-ratio: 752 / 136; left: 46%; top: 6%; }
+/* A newly inserted decorative cloud may not be in the timeline's cached targets
+   yet (for example when its menu button becomes artwork during Fast Refresh).
+   Use the revealed pose until GSAP takes ownership of its inline styles. */
+.papercraft-stage[data-ready="true"] .cloud-upper--center:not([style]) { visibility: visible; transform: none; }
 .cloud-upper--right { width: 8%; aspect-ratio: 573 / 230; left: 63%; top: 11%; }
 .cloud-upper--right .paper-asset-frame { transform: scaleX(-1); }
 

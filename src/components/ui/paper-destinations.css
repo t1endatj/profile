@@ -1,0 +1,164 @@
+/* Contact and Journey share paper and ink, but each has its own object. */
+.paper-overlay { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: clamp(18px, 3vh, 34px) clamp(14px, 4vw, 48px); border: 0; background: transparent; color: var(--ink); overflow: auto; overscroll-behavior: contain; perspective: 1600px; scrollbar-width: thin; scrollbar-color: #b5a78e transparent; }
+.paper-overlay[open] { display: grid; place-items: center; }
+.paper-overlay::backdrop { background: #35463e80; backdrop-filter: blur(4px); animation: paper-overlay-arrive .3s ease both; }
+.paper-overlay-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 5px 18px; color: #eee5d5; }
+.paper-overlay-header > span { font: italic 20px/1.2 var(--font-intro), var(--font-display); }
+.paper-overlay-close { min-height: 36px; min-width: 65px; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 5px 9px; border: 1px solid #e2d4bb88; border-radius: 3px 5px 3px 2px; background: #f5f2eb0d; color: #f5f2eb; font: 23px/1 var(--font-display); cursor: pointer; }
+.paper-overlay-close:hover { background: #f5f2eb22; }
+.paper-overlay-close kbd { font: 9px var(--font-body); letter-spacing: .1em; }
+.paper-eyebrow { display: block; margin: 0; color: #a18a69; font: 12px/1.5 var(--font-body); text-transform: uppercase; letter-spacing: .15em; }
+.paper-small-button { position: relative; padding: 8px 12px; border: 1px solid #ab987a; border-radius: 3px 2px 4px 2px; background: #fbf7ed; color: #816d50; font: 14px/1.5 var(--font-body); cursor: pointer; }
+.paper-small-button:hover { background: #eadfc9; }
+.paper-small-button:disabled { cursor: default; opacity: .5; }
+.paper-action { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-height: 40px; padding: 9px 17px; border: 1px solid #975f49; border-radius: 2px 5px 3px 2px; background: #ad6b53; color: #fff8eb; font-size: 14px; box-shadow: 2px 3px 0 #91634433; cursor: pointer; white-space: nowrap; }
+.paper-action:not(:disabled):hover { background: #9c5f49; translate: 0 -1px; }
+.paper-action:disabled { cursor: default; opacity: .5; }
+.paper-form-error { min-height: 1em; margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #a45f49; }
+.paper-draft-note { margin: 0; color: #a08a6a; font: italic 14px/1.4 var(--font-intro), var(--font-display); }
+@keyframes paper-overlay-arrive { from { background-color: #35463e00; backdrop-filter: blur(0); } }
+
+/* The opaque pocket and clipped port hide the sheet until it clears the lip. */
+.airmail-surface { --envelope-pocket-height: clamp(150px, 22vw, 190px); --airmail-letter-height: clamp(240px, calc(100dvh - var(--envelope-pocket-height) - 132px), 740px); width: min(100%, 800px); margin: auto; }
+.airmail-envelope { position: relative; padding: 26px 32px calc(var(--envelope-pocket-height) - 28px); perspective: 1200px; isolation: isolate; }
+.airmail-envelope__back { position: absolute; z-index: 0; inset: auto 0 0; height: var(--envelope-pocket-height); border: 6px solid transparent; outline: 1px solid #b0a289; border-radius: 3px 5px 7px 4px; background: linear-gradient(#d9cfb9, #d9cfb9) padding-box, repeating-linear-gradient(130deg, #b87960 0 16px, #eee7d5 16px 28px, #829991 28px 44px, #eee7d5 44px 56px) border-box; box-shadow: 0 15px 50px #2b342833; }
+.airmail-envelope__flap { position: absolute; z-index: 0; left: 1px; right: 1px; top: calc(100% - var(--envelope-pocket-height)); height: calc(var(--envelope-pocket-height) * .72); transform: rotateX(180deg); transform-origin: 50% 0; transform-style: preserve-3d; pointer-events: none; }
+.airmail-envelope__flap > span { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); backface-visibility: hidden; border-top: 1px solid #b0a289; }
+.airmail-envelope__flap-front { background: linear-gradient(165deg, #eee5d4, #d2c3a9); }
+/* Reverse the face normal around Y, keeping its top hinge and triangle shape.
+   Only the flap parent flips around X: closed tip down, open tip up.
+   Flipping this face around X as well would turn the open triangle down again. */
+.airmail-envelope__flap-back { transform: rotateY(180deg); transform-origin: 50% 50%; background: linear-gradient(#c2b398, #e3dac8); }
+.airmail-letter-port { position: relative; z-index: 1; height: var(--airmail-letter-height); clip-path: inset(-25px -25px 0); }
+.airmail-mouth-shadow { position: absolute; z-index: 2; left: 32px; right: 32px; top: calc(100% - var(--envelope-pocket-height) - 14px); height: 28px; pointer-events: none; background: linear-gradient(transparent, #66574233 55%, #66574211); opacity: .2; }
+.airmail-letter { position: relative; z-index: 1; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c3b79f transparent; padding: clamp(24px, 4vw, 42px) clamp(24px, 4vw, 42px) 50px; border: 1px solid #bcaf98; border-radius: 2px 4px 2px 3px; background: #f5f2eb; box-shadow: 2px 4px 0 #d7cdbb, 0 5px 22px #5e584122; }
+.airmail-letter::before, .flight-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 6; border-radius: inherit; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%2377664b' opacity='.4' filter='url(%23p)' d='M0 0h150v150H0z'/%3E%3C/svg%3E"); opacity: .14; mix-blend-mode: multiply; }
+.airmail-letter__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.airmail-letter h2 { margin: 8px 0 0; font: 500 clamp(36px, 5vw, 51px)/.98 var(--font-intro), var(--font-display); letter-spacing: -.025em; }
+.airmail-letter h2 span { color: #b7795a; }
+.airmail-postage { flex: 0 0 75px; width: 75px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dotted #a8997d; outline: 1px solid #a8997d66; outline-offset: -5px; background: #dce3d755; color: #7c8a75; rotate: 5deg; }
+.airmail-postage svg { width: 37px; height: 37px; fill: none; stroke: currentColor; stroke-width: 1; }
+.airmail-postage span { font: 7px var(--font-body); letter-spacing: .14em; }
+.airmail-postage b { font: italic 20px var(--font-intro), var(--font-display); }
+.airmail-intro { margin: 17px 0 20px; max-width: 470px; font-size: 16px; line-height: 1.8; color: #81745f; }
+.airmail-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0; border-block: 1px solid #c0b49b77; }
+.airmail-email { flex: 1; min-width: 170px; }
+.airmail-email a, .airmail-muted { display: block; margin-top: 3px; font-size: 16px; color: #74624d; overflow-wrap: anywhere; text-decoration-color: #bca682; text-underline-offset: 4px; }
+.airmail-muted { color: #a1937c; }
+.airmail-social { display: flex; gap: 12px; }
+.airmail-social a { color: #9b7556; font: 14px var(--font-body); text-underline-offset: 4px; }
+.airmail-copy-stamp { position: absolute; right: -6px; top: -14px; padding: 4px 7px; border: 1.5px solid #a5654f; background: #f5f2ebee; color: #a5654f; font: 700 9px monospace; rotate: -8deg; opacity: 0; visibility: hidden; pointer-events: none; white-space: nowrap; }
+.airmail-form { margin-top: 20px; }
+.airmail-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.airmail-form label { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; color: #9b876a; text-transform: uppercase; letter-spacing: .09em; font-size: 12px; }
+.airmail-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.airmail-form input, .airmail-form textarea { width: 100%; min-width: 0; padding: 7px 0; border: 0; border-bottom: 1px solid #b7a98d88; border-radius: 0; color: #5f5546; background: transparent; font: 16px/1.7 var(--font-body); text-transform: none; letter-spacing: 0; }
+.airmail-form input::placeholder, .airmail-form textarea::placeholder { color: #b0a28b; }
+.airmail-form input:focus, .airmail-form textarea:focus { outline: none; border-color: #b27e5c; box-shadow: 0 1px 0 #b27e5c; }
+.airmail-form textarea { resize: vertical; min-height: 100px; max-height: 350px; background-image: repeating-linear-gradient(transparent 0 25px, #c5b99e33 25px 26px); line-height: 26px; }
+.airmail-form__footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.airmail-form__footer p { max-width: 260px; margin: 0; color: #a39378; font: italic 15px/1.3 var(--font-intro), var(--font-display); }
+.airmail-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.airmail-envelope__pocket { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--envelope-pocket-height); display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; padding: 28px 35px 24px; border: 1px solid #ad9f86; border-top: 1px solid #baaa8c; border-radius: 0 0 5px 4px; background: linear-gradient(150deg, #e8dfcd 49.5%, #c8baa199 50%, transparent 50.4%), linear-gradient(210deg, #e3d8c2 49.5%, #cabca499 50%, #e9e0cf 50.4%); color: #9d8969; box-shadow: 0 -2px 5px #62513b12, 0 6px 15px #38352c0d; pointer-events: none; }
+.airmail-envelope__pocket::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: repeating-linear-gradient(130deg, #b87960 0 16px, #eee7d5 16px 28px, #829991 28px 44px, #eee7d5 44px 56px); }
+.airmail-envelope__pocket > span:first-child { font: 12px var(--font-body); letter-spacing: .15em; }
+.airmail-envelope__pocket > span:last-child { font: italic 17px var(--font-intro), var(--font-display); }
+.airmail-sent-stamp { position: absolute; bottom: 130px; right: 35px; padding: 10px 17px; border: 2px solid #a6674f; color: #a6674f; background: #f5f2ebdd; border-radius: 3px; font: 700 22px/1.1 var(--font-intro), var(--font-display); text-align: center; rotate: -9deg; opacity: 0; visibility: hidden; pointer-events: none; }
+.airmail-sent-stamp small { display: block; font: 7px var(--font-body); text-transform: uppercase; letter-spacing: .06em; margin-top: 5px; }
+.airmail-delivered { position: absolute; z-index: 4; inset: 15% 35px 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px; background: #f5f2eb; border: 1px solid #b9aa8e; text-align: center; }
+.airmail-delivered h3 { margin: 15px 0 5px; font: 500 40px/1 var(--font-intro), var(--font-display); }
+.airmail-delivered p { color: #95856b; font-size: 16px; line-height: 1.8; margin-bottom: 22px; }
+.airmail-flying-plane { position: fixed; left: 0; top: 0; z-index: 20; width: 95px; height: 60px; pointer-events: none; opacity: 0; visibility: hidden; }
+
+/* Fold-out route: three paper panels beneath a single continuous flight path. */
+.paper-overlay.flight-map-dialog { --journey-inset: clamp(12px, 3dvh, 28px); padding: var(--journey-inset) clamp(12px, 4vw, 48px); overflow: hidden; }
+.flight-map-surface { width: min(100%, 1040px); height: min(780px, calc(100dvh - var(--journey-inset) * 2)); min-height: 0; margin: auto; display: flex; flex-direction: column; }
+.flight-map-surface > .paper-overlay-header { flex: 0 0 auto; margin-bottom: 14px; }
+.flight-map { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; padding: 24px clamp(20px, 3vw, 40px) 18px; border: 1px solid #aa9a7e; border-radius: 3px 7px 4px 5px; isolation: isolate; background: #ebe5d6; box-shadow: 3px 5px 0 #c2b398, 0 20px 65px #223c3229; }
+.flight-map__content { display: flex; flex-direction: column; min-height: 0; width: 100%; }
+.flight-map__heading, .flight-map__footer { flex: 0 0 auto; }
+.flight-map__folds { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(3, 1fr); perspective: 1600px; pointer-events: none; }
+.flight-map__folds span { background: linear-gradient(90deg, #b6aa9122, transparent 8%, #fffaf01a 85%, #96836522); border-right: 1px solid #a7987a44; transform-origin: 0 50%; }
+.flight-map__folds span:nth-child(2) { background: linear-gradient(90deg, #fffaf04d, transparent 15%, #fffaf01a 85%, #96836522); }
+.flight-map__folds span:last-child { border-right: 0; }
+.flight-map__heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.flight-map__heading h2 { margin: 8px 0; font: 500 clamp(32px, 4vw, 45px)/1.05 var(--font-intro), var(--font-display); letter-spacing: -.025em; }
+.flight-map__heading h2 span { color: #b97e59; }
+.flight-map__heading p:not(.paper-eyebrow) { margin: 0 0 12px; color: #958266; font: italic 18px/1.3 var(--font-intro), var(--font-display); }
+.map-compass { flex: 0 0 55px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 9px monospace; color: #9d8c70; }
+.map-compass i { position: relative; display: block; width: 25px; height: 46px; clip-path: polygon(50% 0, 100% 100%, 50% 73%, 0 100%); background: linear-gradient(90deg, #c5b493 50%, #877e68 50%); }
+.flight-map__route { position: relative; flex: 0 0 auto; align-self: center; width: min(100%, 90dvh, 900px); aspect-ratio: 900 / 250; margin: 10px 0 28px; }
+.flight-map__drawing { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.map-terrain { stroke: #a5a085; stroke-width: 1; fill: none; opacity: .4; }
+.map-water { stroke: #b9c9bb; stroke-width: 26; fill: none; opacity: .4; }
+.map-flight-route { fill: none; stroke: #8b7c62; stroke-width: 1.5; stroke-dasharray: 5 7; }
+.map-station { fill: #f6f0df; stroke: #9a896c; stroke-width: 1; }
+.map-station--active { fill: #d8c09a; stroke: #a5674e; stroke-width: 1.6; }
+.map-station__center { fill: #9a7b58; }
+.map-traveller { pointer-events: none; }
+.map-traveller path { stroke: #766a54; stroke-width: 1.1; fill: #fcf8ec; stroke-linejoin: round; }
+.map-waypoint { position: absolute; width: 95px; padding: 0; translate: -50% -16px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: transparent; color: #947c5a; cursor: pointer; }
+.map-waypoint__target { width: 33px; height: 33px; display: block; border: 1px solid transparent; border-radius: 50%; }
+.map-waypoint:hover .map-waypoint__target { border: 1px dashed #b17a54; }
+.map-waypoint strong { font: 500 21px var(--font-intro), var(--font-display); white-space: nowrap; }
+.map-waypoint > span:last-child { font-size: 12px; text-transform: uppercase; letter-spacing: .13em; }
+.map-waypoint[aria-pressed="true"] { color: #a4654c; }
+.flight-note { position: relative; display: grid; flex: 1; grid-template-columns: 160px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 24px; width: min(100%, 900px); min-height: 0; margin: 0 auto; padding: 22px 24px; border: 1px solid #c7b89b; background: #f7f2e5; border-radius: 3px 2px 4px 2px; box-shadow: 2px 4px 0 #baad9329; }
+.flight-note__pin { position: absolute; top: -9px; left: 35%; width: 58px; height: 17px; background: #c5b28f66; border: 1px solid #b4a17f44; rotate: -5deg; }
+.flight-note__date { border-right: 1px solid #c6b99d66; display: flex; flex-direction: column; gap: 6px; }
+.flight-note__date strong { font: 500 32px/1.2 var(--font-intro), var(--font-display); color: #ac7754; white-space: nowrap; }
+.flight-note__story { min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b5a78e transparent; padding-right: 8px; }
+.flight-note__date > span:last-child { font-size: 12px; color: #a18c6b; }
+.flight-note__story h3 { margin: 7px 0 8px; font: 500 29px/1.1 var(--font-intro), var(--font-display); }
+.flight-note__story > p:not(.paper-eyebrow) { margin: 0 0 10px; font-size: 16px; line-height: 1.8; color: #8b7a60; }
+.flight-note__story ul { padding-left: 13px; margin: 0; color: #8b7a60; font-size: 14px; line-height: 1.8; }
+.flight-note__link { display: inline-block; margin-top: 8px; color: #9c674e; font: 600 12px/1.5 var(--font-body); text-decoration-color: #b69a77; text-underline-offset: 3px; }
+.flight-note__link:hover { color: #754a39; }
+.flight-map__footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #bdac8b66; color: #9a8665; font: italic 15px var(--font-intro), var(--font-display); }
+.flight-map__footer > span:last-child { font: 12px var(--font-body); }
+
+@media (max-width: 760px) {
+  .paper-overlay { padding: 15px 12px 25px; }
+  .paper-overlay-header { gap: 10px; margin-bottom: 15px; }
+  .paper-overlay-header > span { font-size: 17px; }
+  .airmail-envelope { padding: 15px 10px calc(var(--envelope-pocket-height) - 18px); }
+  .airmail-mouth-shadow { left: 10px; right: 10px; }
+  .airmail-letter { padding: 23px 20px 40px; }
+  .airmail-letter h2 { font-size: 39px; }
+  .airmail-postage { flex-basis: 58px; width: 58px; height: 76px; }
+  .airmail-form__row { grid-template-columns: 1fr; gap: 0; }
+  .airmail-direct { gap: 12px; }
+  .airmail-form__footer { align-items: stretch; flex-direction: column; }
+  .airmail-form__footer p { max-width: none; }
+  .airmail-envelope__pocket { padding-inline: 20px; }
+  .airmail-envelope__pocket > span:last-child { font-size: 14px; }
+  .airmail-email { min-width: 140px; }
+  .airmail-form input, .airmail-form textarea { font-size: 16px; }
+  .airmail-delivered { inset-inline: 10px; padding: 25px 20px; }
+  .flight-map { padding: 23px 17px 15px; }
+  .flight-map__route { margin-block: 10px 30px; }
+  .flight-map__heading h2 { font-size: 33px; }
+  .map-compass { flex-basis: 30px; }
+  .map-waypoint { width: 68px; }
+  .map-waypoint strong { font-size: 18px; }
+  .map-waypoint > span:last-child { font-size: 12px; }
+  .map-station { r: 18px; }
+  .flight-note { padding: 16px; gap: 10px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .flight-note__date { flex-direction: row; align-items: center; gap: 10px; border-right: 0; padding-bottom: 6px; border-bottom: 1px solid #c6b99d66; }
+  .flight-note__date strong { font-size: 24px; }
+  .flight-note__story h3 { font-size: 26px; }
+  .flight-note__story > p:not(.paper-eyebrow), .flight-note__story ul { font-size: 16px; }
+  .flight-map__footer { flex-wrap: wrap; }
+}
+@media (max-height: 540px) {
+  .flight-map { padding-block: 12px; }
+  .flight-map__heading h2 { font-size: 27px; }
+  .flight-map__heading p:not(.paper-eyebrow), .flight-map .map-compass { display: none; }
+  .flight-map__route { width: min(100%, 65dvh); margin-block: 5px 20px; }
+  .flight-note { padding: 10px 14px; }
+  .flight-note__story h3 { font-size: 23px; }
+  .flight-map__footer { margin-top: 8px; padding-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-overlay::backdrop { animation: none; }
+}

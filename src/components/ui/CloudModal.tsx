@@ -2,8 +2,20 @@
 
 import { useEffect, useRef } from "react";
 import type { CloudSection } from "@/data/cloudSections";
+import ProjectsDossier from "./ProjectsDossier";
+import AboutPassport from "./AboutPassport";
+import ContactAirMail from "./ContactAirMail";
+import JourneyFlightMap from "./JourneyFlightMap";
 
 export default function CloudModal({ section, onClose }: { section: CloudSection | null; onClose: () => void }) {
+  if (section?.id === "about") return <AboutPassport onClose={onClose} />;
+  if (section?.id === "projects") return <ProjectsDossier onClose={onClose} />;
+  if (section?.id === "contact") return <ContactAirMail onClose={onClose} />;
+  if (section?.id === "journey") return <JourneyFlightMap onClose={onClose} />;
+  return <StandardCloudModal section={section} onClose={onClose} />;
+}
+
+function StandardCloudModal({ section, onClose }: { section: CloudSection | null; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = dialogRef.current;

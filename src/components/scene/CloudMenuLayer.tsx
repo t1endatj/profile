@@ -77,7 +77,7 @@ export default function CloudMenuLayer({ menuRef, onSelectSection }: {
   const journey = cloudSections.find((section) => section.id === "journey")!;
   const contact = cloudSections.find((section) => section.id === "contact")!;
 
-  // Four clouds carry the interactive boards; the remaining clouds stay purely decorative.
+  // Four clouds carry the interactive boards; the others stay decorative.
   return <div className="cloud-menu" ref={rootRef}>
     <div className="cloud-art cloud-edge cloud-edge--left" data-cloud="left" aria-hidden="true"><PaperAsset src={cloudAssets.edgeLeft} sizes="65vw" /></div>
     <div className="cloud-art cloud-edge cloud-edge--right" data-cloud="right" aria-hidden="true"><PaperAsset src={cloudAssets.edgeRight} sizes="65vw" /></div>
@@ -88,7 +88,7 @@ export default function CloudMenuLayer({ menuRef, onSelectSection }: {
     <InteractiveCloud className="cloud-edge cloud-edge--top-left" asset={cloudAssets.edgeTopLeft} section={journey} wires={1} menuSide="left" onSelect={onSelectSection} active={openId === journey.id} onReveal={setOpenId} onDismiss={dismiss} />
     <InteractiveCloud className="cloud-edge cloud-edge--top-right" asset={cloudAssets.edgeTopRight} section={contact} wires={1} menuSide="right" onSelect={onSelectSection} active={openId === contact.id} onReveal={setOpenId} onDismiss={dismiss} />
     <div className="cloud-art cloud-upper cloud-upper--left" data-cloud="left" aria-hidden="true"><PaperAsset src={cloudAssets.upperSmall} sizes="20vw" /></div>
-    <div className="cloud-art cloud-upper cloud-upper--center" data-cloud="right" aria-hidden="true"><PaperAsset src={cloudAssets.smallLeft} sizes="25vw" /></div>
+    <div className="cloud-art cloud-upper cloud-upper--center" data-cloud="right" aria-hidden="true"><PaperAsset src={cloudAssets.smallLeft} sizes="20vw" /></div>
     <div className="cloud-art cloud-upper cloud-upper--right" data-cloud="right" aria-hidden="true"><PaperAsset src={cloudAssets.edgeTopLeft} sizes="20vw" /></div>
   </div>;
 }
