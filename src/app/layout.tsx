@@ -12,8 +12,9 @@ const introFont = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "Ink Papercraft | Fullstack Portfolio",
-  description: "Một chuyến bay bằng giấy qua những câu chuyện, dự án và hành trình làm sản phẩm.",
+  title: "Dat’s Paper Plane",
+  description: "Dat’s web development portfolio — projects, experience and a little papercraft sky to explore.",
+  applicationName: "Dat’s Paper Plane",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
