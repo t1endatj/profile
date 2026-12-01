@@ -373,7 +373,9 @@ export default function PapercraftStage() {
         <span className="sr-only">Đang tải khung cảnh</span>
         <span className="loader-dot" aria-hidden="true" /><span className="loader-dot" aria-hidden="true" /><span className="loader-dot" aria-hidden="true" />
       </div>
-      <button className="skip-opening" onClick={skipOpening}>Bỏ qua mở đầu, xem toàn cảnh</button>
+      <button className="skip-opening" onClick={skipOpening} aria-label="Skip intro and explore the portfolio" title="Skip intro">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m7 10 7 6-7 6m9-12 7 6-7 6M27 9v14" /></svg>
+      </button>
       <SceneryParallax />
       <div className="scene-canvas">
         <ScrollPrelude />

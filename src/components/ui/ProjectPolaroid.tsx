@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import type { ProjectItem } from "@/data/projects";
+import ProjectImageViewer from "./ProjectImageViewer";
 
 function ProductSketch({ kind }: { kind: ProjectItem["previewKind"] }) {
   if (kind === "pending") return <div className="project-preview-pending"><svg viewBox="0 0 64 48" fill="none" aria-hidden="true"><rect x="5" y="5" width="54" height="38" rx="2" /><circle cx="21" cy="17" r="4" /><path d="m6 35 14-12 11 10 10-8 17 14" /></svg><strong>Project screenshots</strong><span>To be added</span></div>;
@@ -28,18 +29,21 @@ export default function ProjectPolaroid({ project }: { project: ProjectItem }) {
   const [blueprint, setBlueprint] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [screenshotIndex, setScreenshotIndex] = useState(0);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const screenshot = project.screenshots?.[screenshotIndex];
   const imageSrc = screenshot?.src ?? project.previewImage;
   const imageAlt = screenshot?.alt ?? project.previewAlt;
   const hasGallery = (project.screenshots?.length ?? 0) > 1;
+  const viewerImages = project.screenshots?.length ? project.screenshots : imageSrc ? [{ src: imageSrc, alt: imageAlt, label: "Product view" }] : [];
+  const canExpand = viewerImages.length > 0 && !imageFailed;
   return <div className="project-visual">
     <div className="project-polaroid" data-blueprint={blueprint}>
       <span className="project-paperclip" aria-hidden="true" />
       <div className="project-polaroid__rotor">
         <div className="project-polaroid__face project-polaroid__front" inert={blueprint} aria-hidden={blueprint}>
-          <button className="project-preview-button" data-screenshot={Boolean(screenshot)} onClick={() => setBlueprint(true)} aria-label={`Flip ${project.title} to its engineering blueprint`}>
+          <button className="project-preview-button" data-screenshot={Boolean(screenshot)} onClick={() => setViewerOpen(true)} disabled={!canExpand} aria-label={`View ${project.title} image larger`} aria-haspopup="dialog">
             {imageSrc && !imageFailed ? <Image src={imageSrc} alt={imageAlt} fill sizes="(max-width: 760px) 85vw, 400px" unoptimized onError={() => setImageFailed(true)} /> : <ProductSketch kind={project.previewKind} />}
-            <span className="project-flip-corner" aria-hidden="true">↻</span>
+            {canExpand && <span className="project-flip-corner" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M4 4l6 6m10-6-6 6M4 20l6-6m10 6-6-6" /></svg></span>}
           </button>
           <p className="project-impact">{project.impactMetric}</p>
           <span className="project-photo-caption">{screenshot ? `${screenshotIndex + 1} / ${project.screenshots!.length} · ${screenshot.label}` : project.isSample ? "Product concept / sample dossier" : `${project.code} / Product view`}</span>
@@ -61,6 +65,7 @@ export default function ProjectPolaroid({ project }: { project: ProjectItem }) {
     <button className="project-flip-button" onClick={() => setBlueprint((value) => !value)} aria-pressed={blueprint}>
       <span aria-hidden="true">{blueprint ? "↺" : "↻"}</span>{blueprint ? "View product" : "Flip to engineering"}
     </button>
-    <p className="project-visual-note">{blueprint ? "The thinking behind the interface." : "A product on the front. Its inner workings on the back."}</p>
+    <p className="project-visual-note">{blueprint ? "System architecture and technical notes." : canExpand ? "Select the image to view it larger." : "Project preview to be added."}</p>
+    {viewerOpen && canExpand && <ProjectImageViewer title={project.title} images={viewerImages} initialIndex={screenshotIndex} onClose={() => setViewerOpen(false)} />}
   </div>;
 }

@@ -34,8 +34,10 @@ button:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 7px
 .loader-dot:last-child { animation-delay: .3s; }
 @keyframes paper-loading { to { opacity: .7; transform: translateY(-3px); } }
 .paper-grain { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23645c4e' filter='url(%23n)' opacity='.34' d='M0 0h180v180H0z'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
-.skip-opening { position: absolute; z-index: 50; left: 1rem; top: 1rem; padding: .8rem 1rem; background: var(--paper); border: 1px solid var(--ink); border-radius: .5rem; transform: translateY(-200%); }
-.skip-opening:focus-visible { transform: translateY(0); }
+.skip-opening { position: absolute; z-index: 50; right: clamp(16px, 3vw, 36px); top: clamp(16px, 3vw, 30px); display: grid; place-items: center; width: 44px; height: 44px; padding: 9px; background: #f5f2ebd9; color: #6c604e; border: 1px solid #a4947977; border-radius: 50% 46% 49% 44%; box-shadow: 1px 2px 0 #9e88631c; opacity: 0; visibility: hidden; pointer-events: none; cursor: pointer; transition: opacity .2s ease, background .2s ease; }
+.papercraft-stage[data-phase="opening"]:not([data-ready="true"]) .skip-opening { opacity: 1; visibility: visible; pointer-events: auto; }
+.skip-opening:hover { background: #fffaf0; color: var(--terracotta); }
+.skip-opening svg { width: 25px; height: 25px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .intro-copy { position: absolute; z-index: 0; left: 30%; top: 40%; width: max-content; max-width: 62%; clip-path: inset(0 100% 0 0); pointer-events: none; }
 .intro-copy__ink { margin: 0; font: 500 clamp(1.6rem, 4.4vw, 3.75rem)/1.2 var(--font-intro), var(--font-display); letter-spacing: -.02em; color: #514c43; }
 .intro-copy__ink em { font-weight: inherit; color: #985b47; }
