@@ -62,7 +62,6 @@
 .airmail-envelope__pocket { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--envelope-pocket-height); display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; padding: 28px 35px 24px; border: 1px solid #ad9f86; border-top: 1px solid #baaa8c; border-radius: 0 0 5px 4px; background: linear-gradient(150deg, #e8dfcd 49.5%, #c8baa199 50%, transparent 50.4%), linear-gradient(210deg, #e3d8c2 49.5%, #cabca499 50%, #e9e0cf 50.4%); color: #9d8969; box-shadow: 0 -2px 5px #62513b12, 0 6px 15px #38352c0d; pointer-events: none; }
 .airmail-envelope__pocket::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: repeating-linear-gradient(130deg, #b87960 0 16px, #eee7d5 16px 28px, #829991 28px 44px, #eee7d5 44px 56px); }
 .airmail-envelope__pocket > span:first-child { font: 12px var(--font-body); letter-spacing: .15em; }
-.airmail-envelope__pocket > span:last-child { font: italic 17px var(--font-intro), var(--font-display); }
 .airmail-sent-stamp { position: absolute; bottom: 130px; right: 35px; padding: 10px 17px; border: 2px solid #a6674f; color: #a6674f; background: #f5f2ebdd; border-radius: 3px; font: 700 22px/1.1 var(--font-intro), var(--font-display); text-align: center; rotate: -9deg; opacity: 0; visibility: hidden; pointer-events: none; }
 .airmail-sent-stamp small { display: block; font: 7px var(--font-body); text-transform: uppercase; letter-spacing: .06em; margin-top: 5px; }
 .airmail-delivered { position: absolute; z-index: 4; inset: 15% 35px 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px; background: #f5f2eb; border: 1px solid #b9aa8e; text-align: center; }
@@ -131,7 +130,6 @@
   .airmail-form__footer { align-items: stretch; flex-direction: column; }
   .airmail-form__footer p { max-width: none; }
   .airmail-envelope__pocket { padding-inline: 20px; }
-  .airmail-envelope__pocket > span:last-child { font-size: 14px; }
   .airmail-email { min-width: 140px; }
   .airmail-form input, .airmail-form textarea { font-size: 16px; }
   .airmail-delivered { inset-inline: 10px; padding: 25px 20px; }

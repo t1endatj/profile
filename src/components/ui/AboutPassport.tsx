@@ -8,8 +8,13 @@ import PaperAsset from "@/components/scene/PaperAsset";
 import "./about-passport.css";
 
 const TABS = ["background", "stack", "off-duty"] as const;
+const VISIT_STAMP_KEY = "dat:passport-visit:v1";
 type Duty = typeof TABS[number];
 type TicketStatus = "idle" | "checking" | "tearing" | "started" | "error";
+
+function formatVisitDate(date: Date) {
+  return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Bangkok" }).format(date);
+}
 
 function TraitIcon({ kind }: { kind: "gaming" | "music" | "ui" }) {
   return <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -58,6 +63,19 @@ export default function AboutPassport({ onClose }: { onClose: () => void }) {
     document.body.style.overflow = "hidden";
     dialog.showModal();
     const ctx = gsap.context(() => {
+      // Restore after mounting so server and client initially render the same markup.
+      try {
+        const stored = window.localStorage.getItem(VISIT_STAMP_KEY);
+        if (stored) {
+          const date = new Date(stored);
+          if (Number.isFinite(date.getTime())) {
+            setVisitedDate(formatVisitDate(date));
+            gsap.set(stampRef.current, { autoAlpha: 0.9, scale: 1, rotation: -11 });
+          }
+        }
+      } catch {
+        // The passport still works when browser storage is unavailable.
+      }
       if (reduceRef.current) return;
       openingRef.current = gsap.timeline()
         .fromTo(bookRef.current, { y: -28, scale: 0.94, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.45, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0)
@@ -125,8 +143,13 @@ export default function AboutPassport({ onClose }: { onClose: () => void }) {
 
   function stampVisit() {
     if (closingRef.current) return;
-    // The date is created only on interaction, never during SSR/hydration.
-    setVisitedDate(new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Bangkok" }).format(new Date()));
+    const date = new Date();
+    setVisitedDate(formatVisitDate(date));
+    try {
+      window.localStorage.setItem(VISIT_STAMP_KEY, date.toISOString());
+    } catch {
+      // Keep the stamp interaction available even if persistence is blocked.
+    }
     gsap.killTweensOf(stampRef.current);
     if (reduceRef.current) { gsap.set(stampRef.current, { autoAlpha: 0.9, scale: 1, rotation: -11 }); return; }
     gsap.fromTo(stampRef.current, { scale: 1.9, rotation: -24, autoAlpha: 0 }, { scale: 1, rotation: -11, autoAlpha: 0.9, duration: 0.4, ease: "back.out(1.8)" });
@@ -203,7 +226,7 @@ export default function AboutPassport({ onClose }: { onClose: () => void }) {
   return <dialog id="cloud-modal" ref={dialogRef} className="passport-dialog" aria-labelledby="about-passport-title"
     onCancel={(event) => { event.preventDefault(); requestClose(); }} onClick={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
     <div className="passport-wrap">
-      <header className="passport-outside-heading"><span>A person behind the pixels.</span><button type="button" className="passport-close" onClick={requestClose} autoFocus aria-label="Close About passport">× <kbd>ESC</kbd></button></header>
+      <header className="passport-outside-heading"><span>About</span><button type="button" className="passport-close" onClick={requestClose} autoFocus aria-label="Close About passport">× <kbd>ESC</kbd></button></header>
       <div className="passport-book" ref={bookRef}>
         <div className="passport-spread">
           <section className="passport-page passport-page--identity" ref={leftRef} aria-label="Crew identity">
@@ -216,38 +239,36 @@ export default function AboutPassport({ onClose }: { onClose: () => void }) {
               </button>
               <dl className="passport-details"><div><dt>Passenger / name</dt><dd className="passport-name">{profile.fullName}</dd></div><div><dt>Occupation</dt><dd>{profile.role}</dd></div><div><dt>Home base</dt><dd>{profile.location}</dd></div></dl>
             </div>
-            <p className="passport-availability"><span aria-hidden="true" />{profile.availability}</p>
-            <div className="passport-visit-area"><span className="passport-visit-label">A little souvenir of your visit.</span><button type="button" className="passport-stamp-button" onClick={stampVisit}>{visitedDate ? "Stamp again ↻" : "Leave a stamp ↘"}</button>
-              <span ref={stampRef} className="passport-visa-stamp" aria-hidden={!visitedDate}><span>ADMITTED</span><time>{visitedDate}</time><small>to a curious corner of the web</small></span>
+            <div className="passport-visit-area"><span className="passport-visit-label">Visit stamp</span><button type="button" className="passport-stamp-button" onClick={stampVisit}>{visitedDate ? "Stamp again ↻" : "Leave a stamp ↘"}</button>
+              <span ref={stampRef} className="passport-visa-stamp" aria-hidden={!visitedDate}><span>ADMITTED</span><time>{visitedDate}</time></span>
               <span className="sr-only" role="status">{visitedDate ? `Visit stamped on ${visitedDate}.` : ""}</span>
             </div>
             <div className="passport-mrz" aria-label="Decorative developer passport code"><p>{profile.mrzLine1}</p><p>{profile.mrzLine2}</p></div>
             <div className="passport-page-number" aria-hidden="true">01 / Identity</div>
           </section>
-          <section className="passport-page passport-page--story" ref={rightRef} aria-label="Flight log and profile">
+          <section className="passport-page passport-page--story" ref={rightRef} aria-label="Profile">
             <div className="passport-page__header"><span>Field notes / personal record</span><span>02</span></div>
             <div className="passport-mode-tabs" role="tablist" aria-label="Profile perspective" onKeyDown={modeKeys}>
               {TABS.map((item, index) => <button type="button" key={item} role="tab" id={`passport-tab-${item}`} aria-selected={mode === item} aria-controls="passport-mode-panel" tabIndex={mode === item ? 0 : -1} ref={(node) => { tabRefs.current[index] = node; }} onClick={() => changeMode(item)}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{item === "background" ? "Background" : item === "stack" ? "Stack" : "Off-duty"}</button>)}
             </div>
             <div ref={contentRef} className="passport-mode-content" id="passport-mode-panel" role="tabpanel" aria-labelledby={`passport-tab-${mode}`} tabIndex={0}>
-              {mode === "background" && <><p className="passport-kicker">Education / direction</p><h3>Learning to build for the web.</h3><dl className="passport-background"><div><dt>University</dt><dd>Ho Chi Minh City University of Technology and Engineering - HCMUTE</dd></div><div><dt>Major</dt><dd>Software Engineering · Year 3</dd></div><div><dt>Semester GPA</dt><dd>3.71 / 4.0</dd></div><div><dt>English</dt><dd>TOEIC 795 / 990 · Listening 455<br />Comfortable communicating in English.</dd></div><div><dt>Future plan</dt><dd>Planning to learn DevOps.</dd></div></dl></>}
-              {mode === "stack" && <><p className="passport-kicker">Tools I have used</p><h3>My working kit.</h3><p className="passport-stack-intro">A quick inventory of tools I have worked with.</p><div className="passport-stack-groups">{ABOUT_STACK.map((group) => <section key={group.title} className="passport-stack-group" aria-label={group.title}><h4>{group.title}</h4><ul>{group.items.map((item) => <li key={item.name} className={item.daily ? "passport-stack-item passport-stack-item--daily" : "passport-stack-item"}><img src={item.icon} alt="" width={30} height={30} loading="lazy" /><span>{item.name}</span></li>)}</ul></section>)}</div></>}
+              {mode === "background" && <><h3>Education & plans</h3><dl className="passport-background"><div><dt>University</dt><dd>Ho Chi Minh City University of Technology and Engineering - HCMUTE</dd></div><div><dt>Major</dt><dd>Software Engineering · Year 3</dd></div><div><dt>Semester GPA</dt><dd>3.71 / 4.0</dd></div><div><dt>English</dt><dd>TOEIC 795 / 990 · Listening 455<br />Comfortable communicating in English.</dd></div><div><dt>Future plan</dt><dd>Planning to learn DevOps.</dd></div></dl></>}
+              {mode === "stack" && <><h3>Tech stack</h3><div className="passport-stack-groups">{ABOUT_STACK.map((group) => <section key={group.title} className="passport-stack-group" aria-label={group.title}><h4>{group.title}</h4><ul>{group.items.map((item) => <li key={item.name} className={item.daily ? "passport-stack-item passport-stack-item--daily" : "passport-stack-item"}><img src={item.icon} alt="" width={30} height={30} loading="lazy" /><span>{item.name}</span></li>)}</ul></section>)}</div></>}
               {mode === "off-duty" && <><p className="passport-kicker">Outside of work</p><ul className="passport-traits">{profile.offDutyTraits.map((trait) => <li key={trait.label}><TraitIcon kind={trait.icon} /><div><h4>{trait.label}</h4><p>{trait.note}</p></div></li>)}</ul></>}
             </div>
             <div className="passport-ticket-area">
-              <p className="passport-ticket-caption"><span aria-hidden="true">✂</span><span>{profile.cvFileUrl ? "Tear along the line / take my résumé" : "A résumé, ready for its next flight."}</span></p>
-              <button ref={ticketRef} type="button" className="passport-ticket" disabled={!profile.cvFileUrl || busy} onClick={tearAndDownload} aria-label={profile.cvFileUrl ? "Tear off the boarding pass and download Dat’s CV as a PDF" : "CV PDF coming soon"} aria-busy={busy}>
-                <span className="passport-ticket__main"><span className="passport-ticket__eyebrow">Boarding pass / résumé</span><strong>{profile.cvFileUrl ? ticketStatus === "checking" ? "Preparing your boarding pass…" : "Take a little piece of the journey." : "CV coming soon."}</strong><span className="passport-ticket__route"><span>DAT</span><svg viewBox="0 0 75 16" aria-hidden="true"><path d="M0 8h64m-5-5 6 5-6 5" /></svg><span>YOUR TEAM</span></span></span>
+              <p className="passport-ticket-caption"><span aria-hidden="true">✂</span><span>Résumé / PDF</span></p>
+              <button ref={ticketRef} type="button" className="passport-ticket" disabled={!profile.cvFileUrl || busy} onClick={tearAndDownload} aria-label={profile.cvFileUrl ? "Download Dat’s CV as a PDF" : "CV PDF not available yet"} aria-busy={busy}>
+                <span className="passport-ticket__main"><span className="passport-ticket__eyebrow">Boarding pass / résumé</span><strong>{profile.cvFileUrl ? ticketStatus === "checking" ? "Preparing PDF…" : "Download CV" : "CV not available yet"}</strong><span className="passport-ticket__route"><span>DAT</span><svg viewBox="0 0 75 16" aria-hidden="true"><path d="M0 8h64m-5-5 6 5-6 5" /></svg><span>YOUR TEAM</span></span></span>
                 <span className="passport-ticket__stub"><span>PDF</span><span className="passport-barcode" aria-hidden="true" /><span aria-hidden="true">↓</span></span>
                 <span ref={ticketStampRef} className="passport-ticket__stamp" aria-hidden="true">BOARDING<small>download started</small></span>
               </button>
-              <p className={`passport-download-status${downloadError ? " passport-download-status--error" : ""}`} role="status" aria-live="polite">{downloadError || (ticketStatus === "started" ? "PDF download started. Safe travels." : ticketStatus === "checking" ? "Preparing the PDF…" : ticketStatus === "tearing" ? "Detaching your boarding pass…" : profile.cvFileUrl ? "One ticket. A closer look at my work." : "The PDF will be available here soon.")}</p>
+              <p className={`passport-download-status${downloadError ? " passport-download-status--error" : ""}`} role="status" aria-live="polite">{downloadError || (ticketStatus === "started" ? "PDF download started." : ticketStatus === "checking" || ticketStatus === "tearing" ? "Preparing PDF…" : "")}</p>
             </div>
             <div className="passport-page-number" aria-hidden="true">02 / Flight notes</div>
           </section>
         </div>
       </div>
-      <p className="passport-outside-note">Made of paper. Filled with possibility.</p>
     </div>
   </dialog>;
 }

@@ -37,6 +37,7 @@ button:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 7px
 .skip-opening { position: absolute; z-index: 50; right: clamp(16px, 3vw, 36px); top: clamp(16px, 3vw, 30px); display: grid; place-items: center; width: 44px; height: 44px; padding: 9px; background: #f5f2ebd9; color: #6c604e; border: 1px solid #a4947977; border-radius: 50% 46% 49% 44%; box-shadow: 1px 2px 0 #9e88631c; opacity: 0; visibility: hidden; pointer-events: none; cursor: pointer; transition: opacity .2s ease, background .2s ease; }
 .papercraft-stage[data-phase="opening"]:not([data-ready="true"]) .skip-opening { opacity: 1; visibility: visible; pointer-events: auto; }
 .skip-opening:hover { background: #fffaf0; color: var(--terracotta); }
+.skip-opening:disabled { cursor: progress; }
 .skip-opening svg { width: 25px; height: 25px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .intro-copy { position: absolute; z-index: 0; left: 30%; top: 40%; width: max-content; max-width: 62%; clip-path: inset(0 100% 0 0); pointer-events: none; }
 .intro-copy__ink { margin: 0; font: 500 clamp(1.6rem, 4.4vw, 3.75rem)/1.2 var(--font-intro), var(--font-display); letter-spacing: -.02em; color: #514c43; }

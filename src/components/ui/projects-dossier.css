@@ -69,8 +69,7 @@
 .dossier-link--primary { background: #ae6953; color: #fff8ed; border-color: #975b47; }
 .dossier-link[href]:hover { translate: 0 -1px; }
 .dossier-link--unavailable { border-style: dashed; opacity: .55; box-shadow: none; }
-.dossier-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 43px; color: #7d6c52; font-size: 10px; }
-.dossier-footer > span { font: italic 16px var(--font-intro), var(--font-display); }
+.dossier-footer { display: flex; justify-content: flex-end; align-items: center; gap: 10px; min-height: 43px; color: #7d6c52; font-size: 10px; }
 .dossier-footer > div { display: flex; align-items: center; gap: 13px; }
 .dossier-footer button { width: 32px; height: 32px; border: 0; background: transparent; cursor: pointer; font: 20px var(--font-display); }
 /* The paperclip protrudes above the photo; include that space in the scrollport. */
@@ -88,8 +87,8 @@
 .project-preview-button:disabled { cursor: default; }
 .project-preview-button[data-screenshot="true"] { background: #f7f4ec; }
 .project-preview-button[data-screenshot="true"] img { object-fit: contain; }
-.project-screenshot-nav { display: flex; flex: 0 0 auto; min-height: 32px; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
-.project-screenshot-nav button { display: flex; align-items: center; gap: 5px; flex: 1; justify-content: center; padding: 7px 5px; border: 1px solid #b6a58a; border-radius: 2px 4px 3px 2px; background: #f5f0e5; color: #7a684f; font: 10px/1.4 var(--font-body); cursor: pointer; }
+.project-screenshot-nav { display: grid; flex: 0 0 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 36px; min-height: 77px; gap: 5px; margin-top: 12px; }
+.project-screenshot-nav button { display: flex; align-items: center; gap: 5px; min-width: 0; justify-content: center; padding: 5px; border: 1px solid #b6a58a; border-radius: 2px 4px 3px 2px; background: #f5f0e5; color: #7a684f; font: 10px/1.4 var(--font-body); cursor: pointer; }
 .project-screenshot-nav button span { opacity: .5; font-size: 8px; }
 .project-screenshot-nav button[aria-pressed="true"] { border-color: #a26b51; color: #925b45; background: #e9dcc5; }
 .project-flip-corner { position: absolute; right: 9px; bottom: 9px; display: grid; place-items: center; width: 25px; height: 25px; background: #fffdf3dd; color: #796b57; border: 1px solid #bdb5a388; border-radius: 50%; font-size: 17px; }
@@ -178,7 +177,6 @@
   .project-polaroid { flex: 0 0 300px; height: 300px; }
   .dossier-summary { font-size: 13px; }
   .dossier-engineering p { font-size: 12px; }
-  .dossier-footer > span { font-size: 13px; }
   .dossier-tech li { font-size: 10px; }
   .dossier-story { overflow: visible; padding-top: 20px; scrollbar-gutter: auto; }
   .product-sketch__heading { font-size: 24px; }

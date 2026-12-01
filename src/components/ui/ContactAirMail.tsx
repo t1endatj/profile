@@ -96,7 +96,7 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
     } catch (failure) {
       if (closingRef.current || !dialogRef.current?.open) return;
       busyRef.current = false; setStatus("idle");
-      setError(controller.signal.aborted ? "The post office took too long. Your note is still here; you can retry it." : failure instanceof Error ? failure.message : "Your letter could not be sent.");
+      setError(controller.signal.aborted ? "The request timed out. Your message is still here; please try again." : failure instanceof Error ? failure.message : "Your message could not be sent.");
     } finally { window.clearTimeout(timeout); }
   }
 
@@ -111,16 +111,16 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
 
   return <dialog id="cloud-modal" className="paper-overlay airmail-dialog" ref={dialogRef} aria-labelledby="airmail-title" onCancel={(event) => { event.preventDefault(); requestClose(); }} onClick={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
     <div ref={surfaceRef} className="airmail-surface">
-      <header className="paper-overlay-header"><span>Correspondence / a little hello</span><button className="paper-overlay-close" onClick={requestClose} autoFocus aria-label="Close Contact">× <kbd>ESC</kbd></button></header>
+      <header className="paper-overlay-header"><span>Contact</span><button className="paper-overlay-close" onClick={requestClose} autoFocus aria-label="Close Contact">× <kbd>ESC</kbd></button></header>
       <div className="airmail-envelope" data-airmail-envelope>
         <div className="airmail-envelope__back" aria-hidden="true" />
         <div ref={flapRef} className="airmail-envelope__flap" data-envelope-flap aria-hidden="true"><span className="airmail-envelope__flap-front" /><span className="airmail-envelope__flap-back" /></div>
         <div ref={letterPortRef} className="airmail-letter-port" data-letter-port>
         <div ref={letterRef} className="airmail-letter" data-airmail-letter inert={isOpening || status === "sent"} aria-hidden={status === "sent"}>
-          <div className="airmail-letter__heading"><div><p className="paper-eyebrow">To / {CONTACT.name}</p><h2 id="airmail-title">Let’s make<br />a connection<span>.</span></h2></div><div className="airmail-postage" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m6 29 36-17-13 29-7-13-16 1Zm16-1 20-16" /></svg><span>AIR MAIL</span><b>01</b></div></div>
+          <div className="airmail-letter__heading"><div><p className="paper-eyebrow">To / {CONTACT.name}</p><h2 id="airmail-title">Get in touch<span>.</span></h2></div><div className="airmail-postage" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m6 29 36-17-13 29-7-13-16 1Zm16-1 20-16" /></svg><span>AIR MAIL</span><b>01</b></div></div>
           <p className="airmail-intro">{CONTACT.intro}</p>
           <div className="airmail-direct">
-            <div className="airmail-email"><span className="paper-eyebrow">A direct line</span>{CONTACT.email ? <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> : <span className="airmail-muted">Contact details coming soon.</span>}</div>
+            <div className="airmail-email"><span className="paper-eyebrow">Email</span>{CONTACT.email ? <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> : <span className="airmail-muted">Email not available yet.</span>}</div>
             <button type="button" className="paper-small-button" onClick={copyEmail} disabled={!CONTACT.email}>Copy email<span ref={copyStampRef} className="airmail-copy-stamp" aria-hidden="true">COPIED ✓</span></button>
             <div className="airmail-social">{CONTACT.githubUrl && <a href={CONTACT.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}{CONTACT.linkedinUrl && <a href={CONTACT.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>}</div>
           </div>
@@ -128,20 +128,20 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
           {copyMessage.startsWith("Copy is") && <p className="paper-form-error">{copyMessage}</p>}
           <form ref={formRef} className="airmail-form" onSubmit={sendLetter}>
             <fieldset disabled={status !== "idle"}><legend className="sr-only">Write a letter to Dat</legend>
-              <div className="airmail-form__row"><label>Your name<input name="name" autoComplete="name" minLength={2} maxLength={80} required placeholder="How should I call you?" /></label><label>Reply email<input name="email" type="email" autoComplete="email" maxLength={254} required placeholder="you@company.com" /></label></div>
-              <label>What’s on your mind?<input name="subject" minLength={3} maxLength={120} required placeholder="A project, a role, a new idea…" /></label>
-              <label>Your note<textarea name="message" minLength={20} maxLength={5000} rows={4} required placeholder="Dear Dat," /></label>
+              <div className="airmail-form__row"><label>Your name<input name="name" autoComplete="name" minLength={2} maxLength={80} required placeholder="Your name" /></label><label>Reply email<input name="email" type="email" autoComplete="email" maxLength={254} required placeholder="you@company.com" /></label></div>
+              <label>Subject<input name="subject" minLength={3} maxLength={120} required placeholder="Project or job opportunity" /></label>
+              <label>Message<textarea name="message" minLength={20} maxLength={5000} rows={4} required placeholder="Write your message…" /></label>
               <div className="airmail-honeypot" aria-hidden="true"><label>Website<input name="website" autoComplete="off" tabIndex={-1} /></label></div>
             </fieldset>
-            <div className="airmail-form__footer"><p>{available === null ? "Finding the nearest post office…" : available ? "Your note goes straight to my inbox." : "Air mail is not available yet. Direct links will appear above when ready."}</p><button className="paper-action" type="submit" disabled={available !== true || status !== "idle"}>{status === "sending" ? "Sending…" : status === "dispatching" ? "In flight…" : "Send by air mail"}<span aria-hidden="true">↗</span></button></div>
+            <div className="airmail-form__footer"><p>{available === null ? "Checking availability…" : available ? "" : "Message sending is currently unavailable."}</p><button className="paper-action" type="submit" disabled={available !== true || status !== "idle"}>{status === "sending" ? "Sending…" : status === "dispatching" ? "In flight…" : "Send by air mail"}<span aria-hidden="true">↗</span></button></div>
           </form>
           <p className="paper-form-error" role="alert">{error}</p>
           <span ref={sentStampRef} className="airmail-sent-stamp" aria-hidden="true">SENT VIA<br />AIR MAIL<small>accepted for delivery</small></span>
         </div>
         </div>
         <span ref={mouthShadowRef} className="airmail-mouth-shadow" data-mouth-shadow aria-hidden="true" />
-        <div ref={pocketRef} className="airmail-envelope__pocket" data-envelope-pocket aria-hidden="true"><span>PAR AVION / DAT</span><span>From one curious person to another.</span></div>
-        {status === "sent" && <div className="airmail-delivered"><span className="paper-eyebrow">SENT VIA AIR MAIL</span><h3 ref={successRef} tabIndex={-1}>Your letter is on its way.</h3><p>Thank you for reaching out. The post office has accepted your note for delivery.</p><button type="button" className="paper-small-button" onClick={writeAgain}>Write another letter ↗</button></div>}
+        <div ref={pocketRef} className="airmail-envelope__pocket" data-envelope-pocket aria-hidden="true"><span>PAR AVION / DAT</span></div>
+        {status === "sent" && <div className="airmail-delivered"><span className="paper-eyebrow">SENT VIA AIR MAIL</span><h3 ref={successRef} tabIndex={-1}>Message sent.</h3><p>Thanks for your message.</p><button type="button" className="paper-small-button" onClick={writeAgain}>Write another message ↗</button></div>}
       </div>
     </div>
     <span className="airmail-flying-plane" ref={planeRef} aria-hidden="true"><PaperAsset src={skyDetailAssets["paper-plane-banking"]} sizes="100px" /></span>

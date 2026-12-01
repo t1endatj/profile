@@ -10,15 +10,15 @@ function ProductSketch({ kind }: { kind: ProjectItem["previewKind"] }) {
   return <div className={`product-sketch product-sketch--${kind}`} aria-hidden="true">
     <div className="product-sketch__bar"><i /><i /><i /><span>{kind === "commerce" ? "cloudshop / store" : "syncboard / workspace"}</span></div>
     {kind === "commerce" ? <>
-      <div className="product-sketch__heading">Everyday, thoughtfully made.</div>
+      <div className="product-sketch__heading">Product catalog</div>
       <div className="product-sketch__products">{["Ceramics", "Everyday objects", "Soft essentials"].map((label, i) => <div key={label}>
         <div className={`product-sketch__object product-sketch__object--${i}`} /><span>{label}</span><b>Explore ↗</b>
       </div>)}</div>
-      <div className="product-sketch__footer">A little less ordinary.</div>
+      <div className="product-sketch__footer">Browse products</div>
     </> : <div className="product-sketch__canvas">
-      <span className="sketch-note sketch-note--one">An idea<br />starts here.</span>
+      <span className="sketch-note sketch-note--one">Project<br />notes</span>
       <svg viewBox="0 0 300 180" preserveAspectRatio="none"><path d="M85 70 C140 25 140 145 215 105 M207 94 l10 12 -15 2" /></svg>
-      <span className="sketch-note sketch-note--two">Make it<br />together.</span>
+      <span className="sketch-note sketch-note--two">Shared<br />workspace</span>
       <span className="sketch-cursor">↖ teammate</span>
     </div>}
     <span className="product-sketch__caption">Interface study · illustrative preview</span>

@@ -122,7 +122,7 @@ export default function ProjectsDossier({ onClose }: { onClose: () => void }) {
     onClick={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
     <div ref={folderRef} className="dossier-folder">
       <header className="dossier-header">
-        <div><p className="dossier-eyebrow">Flight archive / selected work</p><h2 id="projects-dossier-title">Project dossiers<span aria-hidden="true">.</span></h2></div>
+        <div><p className="dossier-eyebrow">Selected projects</p><h2 id="projects-dossier-title">Project dossiers<span aria-hidden="true">.</span></h2></div>
         <button type="button" className="dossier-close" onClick={requestClose} autoFocus aria-label="Close project dossiers"><span aria-hidden="true">×</span><kbd>ESC</kbd></button>
       </header>
       <div className="dossier-tabs" role="tablist" aria-label="Project dossiers">
@@ -158,7 +158,7 @@ export default function ProjectsDossier({ onClose }: { onClose: () => void }) {
               </div>
             </div>
           </article>
-          <footer className="dossier-footer"><span>Filed with a little curiosity.</span><div><button type="button" aria-label="Previous project" onClick={() => selectProject(activeIndex - 1)}>←</button><span>{activeIndex + 1} / {PROJECTS.length}</span><button type="button" aria-label="Next project" onClick={() => selectProject(activeIndex + 1)}>→</button></div></footer>
+          <footer className="dossier-footer"><div><button type="button" aria-label="Previous project" onClick={() => selectProject(activeIndex - 1)}>←</button><span>{activeIndex + 1} / {PROJECTS.length}</span><button type="button" aria-label="Next project" onClick={() => selectProject(activeIndex + 1)}>→</button></div></footer>
         </div>
       </div>
     </div>

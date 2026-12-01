@@ -17,6 +17,7 @@ export const INTRO_TIMING = { minimumLoading: 250, maximumLoading: 2500 };
 // Scroll units: finish reading, pause briefly, then fly across the lettering.
 export const PRELUDE_TIMING = { textDuration: 2.6, flight: 3.15, flightDuration: 3, end: 6.15 };
 export const SCROLL_FEEL = { wheelMultiplier: 0.35, scrub: 0.75 };
+const AUTO_OPENING_DURATION = 6.5;
 
 // These are real seconds, independent of how fast or how far the user scrolls.
 export const REVEAL_TIMING = {
@@ -29,10 +30,9 @@ export const REVEAL_TIMING = {
 export default function PapercraftStage() {
   const stageRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const revealRef = useRef<gsap.core.Timeline | null>(null);
-  const introRef = useRef<gsap.core.Timeline | null>(null);
+  const playOpeningRef = useRef<(() => void) | null>(null);
   const introCompleteRef = useRef(false);
+  const [autoPlaying, setAutoPlaying] = useState(false);
   const [activeSection, setActiveSection] = useState<CloudSection | null>(null);
 
   useLayoutEffect(() => {
@@ -48,16 +48,17 @@ export default function PapercraftStage() {
       const timers: number[] = [];
       let unlockScroll = () => {};
       let removeWheelListener = () => {};
+      let cancelAutoOpening = () => {};
+      let finishAutoOpening = () => {};
       const originalMenuDepth = menu.style.zIndex;
       const cleanup = () => {
         disposed = true;
         timers.forEach(window.clearTimeout);
+        cancelAutoOpening();
         unlockScroll();
         removeWheelListener();
         menu.style.zIndex = originalMenuDepth;
-        timelineRef.current = null;
-        revealRef.current = null;
-        introRef.current = null;
+        playOpeningRef.current = null;
         setReady(false);
       };
       const setReady = (ready: boolean) => {
@@ -147,6 +148,7 @@ export default function PapercraftStage() {
       const syncReveal = (animation: gsap.core.Animation) => {
         const ready = animation.progress() === 1;
         if (stage.dataset.ready !== String(ready)) setReady(ready);
+        if (ready) finishAutoOpening();
       };
       let cloudsVisible = false;
       let cloudsExiting = false;
@@ -161,14 +163,12 @@ export default function PapercraftStage() {
         paused: true,
         onUpdate(this: gsap.core.Timeline) { syncReveal(this); },
         onComplete() {
-          // Also covers "skip opening" while a retreat is still running.
           retreat.pause();
           cloudsVisible = true;
           cloudsExiting = false;
           menu.style.zIndex = originalMenuDepth;
         },
       });
-      revealRef.current = reveal;
       reveal
         .addLabel("clouds", 0)
         .to(clouds, {
@@ -263,7 +263,6 @@ export default function PapercraftStage() {
           onRefresh: syncInkWipe,
         },
       });
-      timelineRef.current = timeline;
       timeline
         .addLabel("text", 0)
         .fromTo(hint, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.35, immediateRender: false }, 0)
@@ -300,6 +299,53 @@ export default function PapercraftStage() {
         },
       });
 
+      let autoTween: gsap.core.Tween | null = null;
+      let autoFinished = false;
+      const cancelOnKey = (event: KeyboardEvent) => {
+        if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Escape"].includes(event.key)) cancelAutoOpening();
+      };
+      const cancelOnScrollInput = () => cancelAutoOpening();
+      cancelAutoOpening = () => {
+        autoTween?.kill();
+        autoTween = null;
+        autoFinished = false;
+        window.removeEventListener("wheel", cancelOnScrollInput, true);
+        window.removeEventListener("touchstart", cancelOnScrollInput, true);
+        window.removeEventListener("keydown", cancelOnKey, true);
+        setAutoPlaying(false);
+      };
+      finishAutoOpening = () => {
+        if (!autoFinished || stage.dataset.ready !== "true") return;
+        cancelAutoOpening();
+        menu.querySelector("button")?.focus({ preventScroll: true });
+      };
+      playOpeningRef.current = () => {
+        const pin = timeline.scrollTrigger;
+        if (disposed || !pin || autoTween || autoFinished || stage.dataset.phase !== "opening" || stage.dataset.ready === "true") return;
+        const playhead = { progress: gsap.utils.clamp(0, 1, (window.scrollY - pin.start) / (pin.end - pin.start)) };
+        setAutoPlaying(true);
+        window.addEventListener("wheel", cancelOnScrollInput, { capture: true, passive: true });
+        window.addEventListener("touchstart", cancelOnScrollInput, { capture: true, passive: true });
+        window.addEventListener("keydown", cancelOnKey, true);
+        // Drive the existing scroll sequence forward on its own clock. Keeping
+        // scroll and animation aligned also allows natural manual scrolling later.
+        autoTween = gsap.to(playhead, {
+          progress: 1,
+          duration: Math.max(0.6, AUTO_OPENING_DURATION * (1 - playhead.progress)),
+          ease: "none",
+          onUpdate() {
+            window.scrollTo({ top: pin.start + playhead.progress * (pin.end - pin.start), behavior: "instant" });
+            ScrollTrigger.update();
+          },
+          onComplete() {
+            autoTween = null;
+            autoFinished = true;
+            showClouds();
+            finishAutoOpening();
+          },
+        });
+      };
+
       const loader = select("[data-scene-loader]");
 
       if (introCompleteRef.current) {
@@ -333,7 +379,6 @@ export default function PapercraftStage() {
             ScrollTrigger.refresh();
           },
         });
-        introRef.current = intro;
         intro.to(loader, { autoAlpha: 0, duration: 0.22 })
           .to(hint, { autoAlpha: 1, duration: 0.3 }, 0.16);
 
@@ -356,24 +401,13 @@ export default function PapercraftStage() {
     return () => media.revert();
   }, []);
 
-  function skipOpening() {
-    introRef.current?.progress(1).pause();
-    const timeline = timelineRef.current;
-    if (timeline?.scrollTrigger) {
-      window.scrollTo({ top: timeline.scrollTrigger.end, behavior: "instant" });
-      timeline.progress(1);
-      revealRef.current?.invalidate().restart().progress(1).pause();
-    }
-    menuRef.current?.querySelector("button")?.focus({ preventScroll: true });
-  }
-
   return <>
     <section ref={stageRef} className="papercraft-stage" data-phase="loading" aria-busy="true" aria-label="Sân khấu máy bay giấy. Cuộn xuống để khám phá portfolio.">
       <div className="scene-loader" data-scene-loader role="status">
         <span className="sr-only">Đang tải khung cảnh</span>
         <span className="loader-dot" aria-hidden="true" /><span className="loader-dot" aria-hidden="true" /><span className="loader-dot" aria-hidden="true" />
       </div>
-      <button className="skip-opening" onClick={skipOpening} aria-label="Skip intro and explore the portfolio" title="Skip intro">
+      <button className="skip-opening" onClick={() => playOpeningRef.current?.()} disabled={autoPlaying} aria-label={autoPlaying ? "Playing intro automatically" : "Play intro automatically"} title={autoPlaying ? "Playing intro" : "Play intro automatically"}>
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m7 10 7 6-7 6m9-12 7 6-7 6M27 9v14" /></svg>
       </button>
       <SceneryParallax />

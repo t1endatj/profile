@@ -13,19 +13,19 @@ export async function POST(request: Request) {
   let allowedOrigin = new URL(request.url).origin;
   if (process.env.SITE_URL) {
     try { allowedOrigin = new URL(process.env.SITE_URL).origin; }
-    catch { return json({ error: "Air mail is temporarily unavailable." }, 503); }
+    catch { return json({ error: "Message sending is temporarily unavailable." }, 503); }
   }
-  if (!origin || origin !== allowedOrigin) return json({ error: "Please send your letter from this website." }, 403);
-  if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Please send a valid letter." }, 415);
-  if (!configured()) return json({ error: "Air mail is not available yet. Please use a direct contact link." }, 503);
+  if (!origin || origin !== allowedOrigin) return json({ error: "Please send your message from this website." }, 403);
+  if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Invalid message format." }, 415);
+  if (!configured()) return json({ error: "Message sending is currently unavailable." }, 503);
   const now = Date.now();
   // A bounded per-process throttle. Use a shared limiter for multiple instances.
   for (const [key, value] of attempts) if (value.reset <= now) attempts.delete(key);
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || request.headers.get("x-real-ip") || "local";
   const key = createHash("sha256").update(ip).digest("hex");
   const bucket = attempts.get(key) ?? { count: 0, reset: now + WINDOW };
-  if (bucket.count >= 5) return json({ error: "A few letters are already in flight. Please try again later." }, 429, { "Retry-After": String(Math.ceil((bucket.reset - now) / 1000)) });
-  if (attempts.size >= 5000 && !attempts.has(key)) return json({ error: "The post office is busy. Please try again shortly." }, 429, { "Retry-After": "60" });
+  if (bucket.count >= 5) return json({ error: "Too many messages. Please try again later." }, 429, { "Retry-After": String(Math.ceil((bucket.reset - now) / 1000)) });
+  if (attempts.size >= 5000 && !attempts.has(key)) return json({ error: "The service is busy. Please try again shortly." }, 429, { "Retry-After": "60" });
   bucket.count++; attempts.set(key, bucket);
   let body: Record<string, unknown>;
   try {
@@ -60,9 +60,9 @@ export async function POST(request: Request) {
       headers: { "Authorization": `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "User-Agent": "Dat-Papercraft-Portfolio/1.0", "Idempotency-Key": `portfolio-contact-${idempotency}` },
       body: JSON.stringify({ from: process.env.CONTACT_FROM_EMAIL, to: [process.env.CONTACT_TO_EMAIL], reply_to: email, subject: `[Portfolio] ${subject}`, text: `A letter from ${name}\nReply to: ${email}\n\n${message}` }),
     });
-    if (!response.ok) return json({ error: "The post office could not accept your letter. Please try again or contact me directly." }, response.status === 429 ? 429 : 502);
+    if (!response.ok) return json({ error: "Your message could not be sent. Please try again." }, response.status === 429 ? 429 : 502);
     const data: unknown = await response.json();
     if (!data || typeof data !== "object" || !("id" in data) || typeof data.id !== "string") return json({ error: "Delivery could not be confirmed. Please retry the same letter." }, 502);
     return json({ success: true });
-  } catch { return json({ error: "The post office did not respond in time. Your note is still here; you can retry it safely." }, 504); }
+  } catch { return json({ error: "The request timed out. Your message is still here; please try again." }, 504); }
 }

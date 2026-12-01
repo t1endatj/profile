@@ -13,7 +13,7 @@ const introFont = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: "Dat’s Paper Plane",
-  description: "Dat’s web development portfolio — projects, experience and a little papercraft sky to explore.",
+  description: "Dat’s web development portfolio, with projects, education, experience and contact information.",
   applicationName: "Dat’s Paper Plane",
 };
 

@@ -81,11 +81,11 @@ export default function JourneyFlightMap({ onClose }: { onClose: () => void }) {
 
   return <dialog id="cloud-modal" ref={dialogRef} className="paper-overlay flight-map-dialog" aria-labelledby="journey-map-title" onCancel={(event) => { event.preventDefault(); requestClose(); }} onClick={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
     <div ref={surfaceRef} className="flight-map-surface">
-      <header className="paper-overlay-header"><span>Flight history / chapters in motion</span><button className="paper-overlay-close" onClick={requestClose} autoFocus aria-label="Close Journey">× <kbd>ESC</kbd></button></header>
+      <header className="paper-overlay-header"><span>Journey</span><button className="paper-overlay-close" onClick={requestClose} autoFocus aria-label="Close Journey">× <kbd>ESC</kbd></button></header>
       <div className="flight-map">
         <div className="flight-map__folds" aria-hidden="true"><span data-map-fold /><span data-map-fold /><span data-map-fold /></div>
         <div className="flight-map__content" data-map-ink>
-        <header className="flight-map__heading"><div><p className="paper-eyebrow">A fold-out record / {JOURNEY.stops.length} stations</p><h2 id="journey-map-title">A route still unfolding<span>.</span></h2><p>{JOURNEY.title}</p></div><span className="map-compass" aria-hidden="true">N<i />S</span></header>
+        <header className="flight-map__heading"><div><p className="paper-eyebrow">{JOURNEY.stops.length} milestones</p><h2 id="journey-map-title">{JOURNEY.title}<span>.</span></h2></div><span className="map-compass" aria-hidden="true">N<i />S</span></header>
         {JOURNEY.isDraft && <p className="paper-draft-note">Draft route · replace the sample stations with your real milestones.</p>}
         <div className="flight-map__route" role="group" aria-label="Choose a journey waypoint">
           <svg viewBox="0 0 900 250" className="flight-map__drawing" aria-hidden="true">
@@ -101,7 +101,7 @@ export default function JourneyFlightMap({ onClose }: { onClose: () => void }) {
           <span className="flight-note__pin" aria-hidden="true" /><div className="flight-note__date"><span className="paper-eyebrow">Stop {String(arrived + 1).padStart(2, "0")}</span><strong>{stop.year}</strong><span>{stop.kind}</span></div>
           <div ref={storyRef} className="flight-note__story" tabIndex={0} aria-label="Journey milestone details"><p className="paper-eyebrow">{stop.organization}</p><h3 id="journey-stop-title">{stop.title}</h3><p>{stop.summary}</p><ul>{stop.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>{stop.link && <a className="flight-note__link" href={stop.link.href} target="_blank" rel="noopener noreferrer">{stop.link.label}</a>}</div>
         </section>
-        <footer className="flight-map__footer"><span>Select a station to follow the flight.</span><span>← / → to navigate</span></footer>
+        <footer className="flight-map__footer"><span>Select a year to view details.</span><span>← / → to navigate</span></footer>
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@ export interface JourneyStop {
 
 export const JOURNEY = {
   isDraft: false,
-  title: "Every step leaves a little flight trail.",
+  title: "Education & experience",
   stops: [
     { id: "first-fold", year: "2024", title: "Starting my web journey", organization: "Ho Chi Minh City University of Technology and Engineering · HCMUTE", kind: "Education", summary: "Started studying Software Engineering and began learning how to build for the web, from core frontend foundations to my first React pages.", outcomes: ["Built foundations with HTML, CSS and JavaScript.", "Moved on to React and made my first web pages."], x: 65, y: 163 },
     { id: "first-build", year: "2025", title: "Moving beyond the frontend", organization: "Independent learning & projects", kind: "Backend", summary: "Started exploring how a complete web application works behind the interface, from APIs and authentication to databases and deployment.", outcomes: ["Built REST APIs with Node.js.", "Worked with MySQL and deployed web projects."], x: 320, y: 70 },
