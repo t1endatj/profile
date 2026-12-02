@@ -32,6 +32,11 @@ export function usePaperOverlay(onClose: () => void, kind: "airmail" | "map") {
         const envelope = dialog.querySelector<HTMLElement>("[data-airmail-envelope]")!;
         const port = dialog.querySelector<HTMLElement>("[data-letter-port]")!;
         const pocket = dialog.querySelector<HTMLElement>("[data-envelope-pocket]")!;
+        const restingPocketHeight = pocket.offsetHeight;
+        // Keep the closed envelope substantial, then lower its front edge while
+        // the sheet comes out so the complete form stays visible for writing.
+        const closedPocketHeight = Math.max(restingPocketHeight, Math.min(180, window.innerHeight * 0.26));
+        gsap.set(surfaceRef.current, { "--envelope-pocket-height": `${closedPocketHeight}px` });
         const tuckedY = Math.max(0, pocket.offsetTop - port.offsetTop + 24);
         // Start with a closed envelope in view, including on tall mobile forms.
         const restingTop = pocket.getBoundingClientRect().top;
@@ -46,6 +51,7 @@ export function usePaperOverlay(onClose: () => void, kind: "airmail" | "map") {
           .set("[data-envelope-flap]", { zIndex: 0 }, 0.5)
           .to("[data-envelope-flap]", { rotationX: 180, duration: 0.35, ease: "power2.out" }, 0.5)
           .to("[data-mouth-shadow]", { opacity: 0.6, duration: 0.25 }, 0.73)
+          .to(surfaceRef.current, { "--envelope-pocket-height": `${restingPocketHeight}px`, duration: 1.15, ease: "power2.inOut", clearProps: "--envelope-pocket-height" }, 0.78)
           .to("[data-airmail-letter]", { y: -5, rotation: 0.18, duration: 1.15, ease: "power2.inOut" }, 0.78)
           .to(envelope, { y: 0, duration: 1.15, ease: "power2.inOut", clearProps: "transform" }, 0.78)
           .to("[data-airmail-letter]", { y: 0, rotation: 0, boxShadow: "2px 4px 0 #d7cdbb, 0 5px 22px #5e584122", duration: 0.25, ease: "sine.out", clearProps: "transform,transformOrigin,boxShadow" }, 1.93)

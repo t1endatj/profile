@@ -56,7 +56,7 @@ export default function ProjectPolaroid({ project }: { project: ProjectItem }) {
               {index < project.architectureFlow.length - 1 && <svg className="blueprint-flow__arrow" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1v19m-4-4 4 4 4-4" /></svg>}
             </li>)}
           </ol>
-          {project.engineeringOnBack && <div className="blueprint-field-note"><strong>{project.engineeringLabel ?? "Technical focus"}</strong><p>{project.hardestChallenge.problem}</p><p>{project.hardestChallenge.solution}</p></div>}
+          {project.engineeringOnBack && (project.hardestChallenge || project.engineeringNote) && <div className="blueprint-field-note"><strong>{project.engineeringLabel ?? "Technical focus"}</strong>{project.hardestChallenge && <><p>{project.hardestChallenge.problem}</p><p>{project.hardestChallenge.solution}</p></>}{project.engineeringNote && <p>{project.engineeringNote}</p>}</div>}
           <p className="blueprint-note">{project.architectureNote ?? (project.isSample ? "Proposed architecture / concept study" : "System architecture")}</p>
         </div>
       </div>

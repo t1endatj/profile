@@ -19,8 +19,10 @@
 @keyframes paper-overlay-arrive { from { background-color: #35463e00; backdrop-filter: blur(0); } }
 
 /* The opaque pocket and clipped port hide the sheet until it clears the lip. */
-.airmail-surface { --envelope-pocket-height: clamp(150px, 22vw, 190px); --airmail-letter-height: clamp(240px, calc(100dvh - var(--envelope-pocket-height) - 132px), 740px); width: min(100%, 800px); margin: auto; }
-.airmail-envelope { position: relative; padding: 26px 32px calc(var(--envelope-pocket-height) - 28px); perspective: 1200px; isolation: isolate; }
+.airmail-dialog { padding: clamp(10px, 2dvh, 24px) clamp(12px, 3vw, 36px); }
+.airmail-surface { --envelope-pocket-height: clamp(60px, 11dvh, 88px); width: min(100%, 1040px); margin: auto; }
+.airmail-surface > .paper-overlay-header { margin-bottom: 10px; }
+.airmail-envelope { position: relative; padding: 12px 24px calc(var(--envelope-pocket-height) - 12px); perspective: 1200px; isolation: isolate; }
 .airmail-envelope__back { position: absolute; z-index: 0; inset: auto 0 0; height: var(--envelope-pocket-height); border: 6px solid transparent; outline: 1px solid #b0a289; border-radius: 3px 5px 7px 4px; background: linear-gradient(#d9cfb9, #d9cfb9) padding-box, repeating-linear-gradient(130deg, #b87960 0 16px, #eee7d5 16px 28px, #829991 28px 44px, #eee7d5 44px 56px) border-box; box-shadow: 0 15px 50px #2b342833; }
 .airmail-envelope__flap { position: absolute; z-index: 0; left: 1px; right: 1px; top: calc(100% - var(--envelope-pocket-height)); height: calc(var(--envelope-pocket-height) * .72); transform: rotateX(180deg); transform-origin: 50% 0; transform-style: preserve-3d; pointer-events: none; }
 .airmail-envelope__flap > span { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); backface-visibility: hidden; border-top: 1px solid #b0a289; }
@@ -29,42 +31,50 @@
    Only the flap parent flips around X: closed tip down, open tip up.
    Flipping this face around X as well would turn the open triangle down again. */
 .airmail-envelope__flap-back { transform: rotateY(180deg); transform-origin: 50% 50%; background: linear-gradient(#c2b398, #e3dac8); }
-.airmail-letter-port { position: relative; z-index: 1; height: var(--airmail-letter-height); clip-path: inset(-25px -25px 0); }
-.airmail-mouth-shadow { position: absolute; z-index: 2; left: 32px; right: 32px; top: calc(100% - var(--envelope-pocket-height) - 14px); height: 28px; pointer-events: none; background: linear-gradient(transparent, #66574233 55%, #66574211); opacity: .2; }
-.airmail-letter { position: relative; z-index: 1; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c3b79f transparent; padding: clamp(24px, 4vw, 42px) clamp(24px, 4vw, 42px) 50px; border: 1px solid #bcaf98; border-radius: 2px 4px 2px 3px; background: #f5f2eb; box-shadow: 2px 4px 0 #d7cdbb, 0 5px 22px #5e584122; }
+.airmail-letter-port { position: relative; z-index: 1; clip-path: inset(-25px -25px 0); }
+.airmail-mouth-shadow { position: absolute; z-index: 2; left: 24px; right: 24px; top: calc(100% - var(--envelope-pocket-height) - 14px); height: 28px; pointer-events: none; background: linear-gradient(transparent, #66574233 55%, #66574211); opacity: .2; }
+.airmail-letter { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); align-items: start; gap: clamp(20px, 3vw, 36px); padding: clamp(20px, 3dvh, 30px) clamp(20px, 3vw, 32px) 24px; border: 1px solid #bcaf98; border-radius: 2px 4px 2px 3px; background: #f5f2eb; box-shadow: 2px 4px 0 #d7cdbb, 0 5px 22px #5e584122; }
+.airmail-contact { min-width: 0; padding-right: clamp(16px, 2vw, 28px); border-right: 1px solid #c0b49b77; }
 .airmail-letter::before, .flight-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 6; border-radius: inherit; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%2377664b' opacity='.4' filter='url(%23p)' d='M0 0h150v150H0z'/%3E%3C/svg%3E"); opacity: .14; mix-blend-mode: multiply; }
-.airmail-letter__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.airmail-letter h2 { margin: 8px 0 0; font: 500 clamp(36px, 5vw, 51px)/.98 var(--font-intro), var(--font-display); letter-spacing: -.025em; }
+.airmail-letter__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.airmail-letter h2 { margin: 5px 0 0; font: 500 clamp(32px, 4vw, 44px)/1.05 var(--font-intro), var(--font-display); letter-spacing: -.025em; }
 .airmail-letter h2 span { color: #b7795a; }
-.airmail-postage { flex: 0 0 75px; width: 75px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dotted #a8997d; outline: 1px solid #a8997d66; outline-offset: -5px; background: #dce3d755; color: #7c8a75; rotate: 5deg; }
-.airmail-postage svg { width: 37px; height: 37px; fill: none; stroke: currentColor; stroke-width: 1; }
+.airmail-postage { flex: 0 0 54px; width: 54px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dotted #a8997d; outline: 1px solid #a8997d66; outline-offset: -5px; background: #dce3d755; color: #7c8a75; rotate: 5deg; }
+.airmail-postage svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1; }
 .airmail-postage span { font: 7px var(--font-body); letter-spacing: .14em; }
 .airmail-postage b { font: italic 20px var(--font-intro), var(--font-display); }
-.airmail-intro { margin: 17px 0 20px; max-width: 470px; font-size: 16px; line-height: 1.8; color: #81745f; }
-.airmail-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0; border-block: 1px solid #c0b49b77; }
-.airmail-email { flex: 1; min-width: 170px; }
-.airmail-email a, .airmail-muted { display: block; margin-top: 3px; font-size: 16px; color: #74624d; overflow-wrap: anywhere; text-decoration-color: #bca682; text-underline-offset: 4px; }
+.airmail-intro { margin: 16px 0; max-width: 470px; font-size: 14px; line-height: 1.6; color: #81745f; }
+.airmail-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0 0; border-top: 1px solid #c0b49b77; }
+.airmail-email { flex: 1 1 100%; min-width: 0; }
+.airmail-email a, .airmail-muted { display: block; margin-top: 3px; font-size: 14px; color: #74624d; overflow-wrap: anywhere; text-decoration-color: #bca682; text-underline-offset: 4px; }
 .airmail-muted { color: #a1937c; }
 .airmail-social { display: flex; gap: 12px; }
 .airmail-social a { color: #9b7556; font: 14px var(--font-body); text-underline-offset: 4px; }
 .airmail-copy-stamp { position: absolute; right: -6px; top: -14px; padding: 4px 7px; border: 1.5px solid #a5654f; background: #f5f2ebee; color: #a5654f; font: 700 9px monospace; rotate: -8deg; opacity: 0; visibility: hidden; pointer-events: none; white-space: nowrap; }
-.airmail-form { margin-top: 20px; }
+.contact-turnstile { margin-top: 12px; color: #88765c; }
+.contact-turnstile > p { margin: 4px 0 0; font: 11px/1.4 var(--font-body); }
+.contact-turnstile > button { margin-top: 6px; padding: 5px 8px; font-size: 12px; }
+.airmail-form { min-width: 0; margin: 0; }
 .airmail-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.airmail-form label { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; color: #9b876a; text-transform: uppercase; letter-spacing: .09em; font-size: 12px; }
-.airmail-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.airmail-form input, .airmail-form textarea { width: 100%; min-width: 0; padding: 7px 0; border: 0; border-bottom: 1px solid #b7a98d88; border-radius: 0; color: #5f5546; background: transparent; font: 16px/1.7 var(--font-body); text-transform: none; letter-spacing: 0; }
+.airmail-form label { display: flex; flex-direction: column; min-width: 0; gap: 4px; margin-bottom: 12px; color: #9b876a; text-transform: uppercase; letter-spacing: .07em; font-size: 11px; line-height: 1.4; }
+.airmail-form__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.airmail-form input, .airmail-form textarea { width: 100%; min-width: 0; padding: 6px 0; border: 0; border-bottom: 1px solid #b7a98d88; border-radius: 0; color: #5f5546; background: transparent; font: 16px/1.5 var(--font-body); text-transform: none; letter-spacing: 0; }
+.airmail-form input { min-height: 40px; }
 .airmail-form input::placeholder, .airmail-form textarea::placeholder { color: #b0a28b; }
 .airmail-form input:focus, .airmail-form textarea:focus { outline: none; border-color: #b27e5c; box-shadow: 0 1px 0 #b27e5c; }
-.airmail-form textarea { resize: vertical; min-height: 100px; max-height: 350px; background-image: repeating-linear-gradient(transparent 0 25px, #c5b99e33 25px 26px); line-height: 26px; }
+.airmail-form textarea { resize: none; height: clamp(88px, 16dvh, 148px); min-height: 88px; background-image: repeating-linear-gradient(transparent 0 25px, #c5b99e33 25px 26px); line-height: 26px; }
 .airmail-form__footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.airmail-form__footer p { max-width: 260px; margin: 0; color: #a39378; font: italic 15px/1.3 var(--font-intro), var(--font-display); }
+.airmail-form__footer p { flex: 1; min-width: 0; max-width: 260px; margin: 0; color: #8e7e66; font: 12px/1.4 var(--font-body); }
+.airmail-form__footer p:empty, .airmail-social:empty { display: none; }
+.airmail-form__footer:has(p:empty) { justify-content: flex-end; }
+.airmail-form > .paper-form-error { margin-top: 4px; font-size: 12px; line-height: 1.4; }
 .airmail-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.airmail-envelope__pocket { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--envelope-pocket-height); display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; padding: 28px 35px 24px; border: 1px solid #ad9f86; border-top: 1px solid #baaa8c; border-radius: 0 0 5px 4px; background: linear-gradient(150deg, #e8dfcd 49.5%, #c8baa199 50%, transparent 50.4%), linear-gradient(210deg, #e3d8c2 49.5%, #cabca499 50%, #e9e0cf 50.4%); color: #9d8969; box-shadow: 0 -2px 5px #62513b12, 0 6px 15px #38352c0d; pointer-events: none; }
+.airmail-envelope__pocket { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--envelope-pocket-height); display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; padding: 16px 28px 18px; border: 1px solid #ad9f86; border-top: 1px solid #baaa8c; border-radius: 0 0 5px 4px; background: linear-gradient(150deg, #e8dfcd 49.5%, #c8baa199 50%, transparent 50.4%), linear-gradient(210deg, #e3d8c2 49.5%, #cabca499 50%, #e9e0cf 50.4%); color: #9d8969; box-shadow: 0 -2px 5px #62513b12, 0 6px 15px #38352c0d; pointer-events: none; }
 .airmail-envelope__pocket::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: repeating-linear-gradient(130deg, #b87960 0 16px, #eee7d5 16px 28px, #829991 28px 44px, #eee7d5 44px 56px); }
 .airmail-envelope__pocket > span:first-child { font: 12px var(--font-body); letter-spacing: .15em; }
 .airmail-sent-stamp { position: absolute; bottom: 130px; right: 35px; padding: 10px 17px; border: 2px solid #a6674f; color: #a6674f; background: #f5f2ebdd; border-radius: 3px; font: 700 22px/1.1 var(--font-intro), var(--font-display); text-align: center; rotate: -9deg; opacity: 0; visibility: hidden; pointer-events: none; }
 .airmail-sent-stamp small { display: block; font: 7px var(--font-body); text-transform: uppercase; letter-spacing: .06em; margin-top: 5px; }
-.airmail-delivered { position: absolute; z-index: 4; inset: 15% 35px 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px; background: #f5f2eb; border: 1px solid #b9aa8e; text-align: center; }
+.airmail-delivered { position: absolute; z-index: 4; inset: 15% 35px calc(var(--envelope-pocket-height) + 16px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px; background: #f5f2eb; border: 1px solid #b9aa8e; text-align: center; }
 .airmail-delivered h3 { margin: 15px 0 5px; font: 500 40px/1 var(--font-intro), var(--font-display); }
 .airmail-delivered p { color: #95856b; font-size: 16px; line-height: 1.8; margin-bottom: 22px; }
 .airmail-flying-plane { position: fixed; left: 0; top: 0; z-index: 20; width: 95px; height: 60px; pointer-events: none; opacity: 0; visibility: hidden; }
@@ -120,17 +130,31 @@
   .paper-overlay { padding: 15px 12px 25px; }
   .paper-overlay-header { gap: 10px; margin-bottom: 15px; }
   .paper-overlay-header > span { font-size: 17px; }
-  .airmail-envelope { padding: 15px 10px calc(var(--envelope-pocket-height) - 18px); }
+  .paper-overlay.airmail-dialog { padding: 10px 12px 12px; }
+  .airmail-surface { --envelope-pocket-height: 60px; }
+  .airmail-envelope { padding: 10px 10px calc(var(--envelope-pocket-height) - 12px); }
   .airmail-mouth-shadow { left: 10px; right: 10px; }
-  .airmail-letter { padding: 23px 20px 40px; }
-  .airmail-letter h2 { font-size: 39px; }
-  .airmail-postage { flex-basis: 58px; width: 58px; height: 76px; }
-  .airmail-form__row { grid-template-columns: 1fr; gap: 0; }
-  .airmail-direct { gap: 12px; }
-  .airmail-form__footer { align-items: stretch; flex-direction: column; }
-  .airmail-form__footer p { max-width: none; }
-  .airmail-envelope__pocket { padding-inline: 20px; }
-  .airmail-email { min-width: 140px; }
+  .airmail-letter { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px 24px; }
+  .airmail-contact { padding: 0 0 10px; border-right: 0; border-bottom: 1px solid #c0b49b77; }
+  .airmail-letter__heading { align-items: center; margin-bottom: 8px; }
+  .airmail-letter__heading .paper-eyebrow { display: none; }
+  .airmail-letter h2 { margin: 0; font-size: 32px; }
+  .airmail-postage { flex-basis: 38px; width: 38px; height: 42px; }
+  .airmail-postage svg { width: 21px; height: 21px; }
+  .airmail-postage b, .airmail-intro { display: none; }
+  .airmail-form__row { gap: 12px; }
+  .airmail-form label { margin-bottom: 8px; }
+  .airmail-direct { padding: 0; border: 0; gap: 8px 12px; }
+  .airmail-email { flex: 1 1 120px; }
+  .airmail-email .paper-eyebrow { font-size: 10px; }
+  .airmail-email a, .airmail-muted { font-size: 13px; }
+  .airmail-direct .paper-small-button { padding: 5px 8px; min-height: 36px; font-size: 12px; }
+  .airmail-social { gap: 12px; }
+  .airmail-social a { font-size: 12px; }
+  .airmail-form__footer { gap: 10px; }
+  .airmail-form__footer p { max-width: none; font-size: 11px; }
+  .airmail-form__footer .paper-action { gap: 8px; padding-inline: 12px; font-size: 12px; }
+  .airmail-envelope__pocket { padding: 12px 18px 18px; }
   .airmail-form input, .airmail-form textarea { font-size: 16px; }
   .airmail-delivered { inset-inline: 10px; padding: 25px 20px; }
   .flight-map { padding: 23px 17px 15px; }
@@ -149,6 +173,11 @@
   .flight-map__footer { flex-wrap: wrap; }
 }
 @media (max-height: 540px) {
+  .airmail-intro { display: none; }
+  .airmail-letter { padding-top: 14px; }
+  .airmail-form label { margin-bottom: 8px; }
+  .airmail-form input { min-height: 36px; }
+  .airmail-form textarea { height: 88px; }
   .flight-map { padding-block: 12px; }
   .flight-map__heading h2 { font-size: 27px; }
   .flight-map__heading p:not(.paper-eyebrow), .flight-map .map-compass { display: none; }

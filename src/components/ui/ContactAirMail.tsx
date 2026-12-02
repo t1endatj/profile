@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { CONTACT } from "@/data/contact";
 import { skyDetailAssets } from "@/data/skyDetailAssets";
 import PaperAsset from "@/components/scene/PaperAsset";
+import ContactTurnstile, { type ContactTurnstileHandle } from "./ContactTurnstile";
 import { usePaperOverlay } from "./usePaperOverlay";
 import "./paper-destinations.css";
 
@@ -13,6 +14,9 @@ type Status = "idle" | "sending" | "dispatching" | "sent";
 export default function ContactAirMail({ onClose }: { onClose: () => void }) {
   const { dialogRef, surfaceRef, requestClose, reduceRef, closingRef, isOpening } = usePaperOverlay(onClose, "airmail");
   const [available, setAvailable] = useState<boolean | null>(null);
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef<ContactTurnstileHandle>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [copyMessage, setCopyMessage] = useState("");
@@ -37,7 +41,12 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
     const controller = new AbortController();
     void fetch("/api/contact", { cache: "no-store", signal: controller.signal })
       .then((response) => { if (!response.ok) throw new Error("Unavailable"); return response.json(); })
-      .then((data: { available?: boolean }) => setAvailable(data.available === true))
+      .then((data: { available?: boolean; turnstileSiteKey?: string | null }) => {
+        if (controller.signal.aborted) return;
+        const siteKey = typeof data.turnstileSiteKey === "string" ? data.turnstileSiteKey : "";
+        setTurnstileSiteKey(siteKey);
+        setAvailable(data.available === true && Boolean(siteKey));
+      })
       .catch(() => { if (!controller.signal.aborted) setAvailable(false); });
     return () => {
       aliveRef.current = false;
@@ -62,17 +71,19 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
   async function sendLetter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busyRef.current || available !== true || closingRef.current || isOpening) return;
+    if (!turnstileToken) { setError("Complete the spam check before sending."); return; }
     const form = new FormData(event.currentTarget);
     const values = { name: String(form.get("name") || "").trim(), email: String(form.get("email") || "").trim(), subject: String(form.get("subject") || "").trim(), message: String(form.get("message") || "").trim(), website: String(form.get("website") || "") };
     const payload = JSON.stringify(values);
     if (attemptRef.current.payload !== payload) attemptRef.current = { payload, id: crypto.randomUUID() };
     busyRef.current = true;
+    setTurnstileToken("");
     setError(""); setStatus("sending");
     const controller = new AbortController();
     sendRef.current = controller;
-    const timeout = window.setTimeout(() => controller.abort(), 22_000);
+    const timeout = window.setTimeout(() => controller.abort(), 30_000);
     try {
-      const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, submissionId: attemptRef.current.id }), signal: controller.signal });
+      const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, submissionId: attemptRef.current.id, turnstileToken }), signal: controller.signal });
       const data: { success?: boolean; error?: string } = await response.json();
       if (!response.ok || data.success !== true) throw new Error(data.error || "Your letter could not be sent. Please try again.");
       if (closingRef.current) return;
@@ -96,6 +107,7 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
     } catch (failure) {
       if (closingRef.current || !dialogRef.current?.open) return;
       busyRef.current = false; setStatus("idle");
+      turnstileRef.current?.reset();
       setError(controller.signal.aborted ? "The request timed out. Your message is still here; please try again." : failure instanceof Error ? failure.message : "Your message could not be sent.");
     } finally { window.clearTimeout(timeout); }
   }
@@ -117,6 +129,7 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
         <div ref={flapRef} className="airmail-envelope__flap" data-envelope-flap aria-hidden="true"><span className="airmail-envelope__flap-front" /><span className="airmail-envelope__flap-back" /></div>
         <div ref={letterPortRef} className="airmail-letter-port" data-letter-port>
         <div ref={letterRef} className="airmail-letter" data-airmail-letter inert={isOpening || status === "sent"} aria-hidden={status === "sent"}>
+          <section className="airmail-contact" aria-label="Contact details">
           <div className="airmail-letter__heading"><div><p className="paper-eyebrow">To / {CONTACT.name}</p><h2 id="airmail-title">Get in touch<span>.</span></h2></div><div className="airmail-postage" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m6 29 36-17-13 29-7-13-16 1Zm16-1 20-16" /></svg><span>AIR MAIL</span><b>01</b></div></div>
           <p className="airmail-intro">{CONTACT.intro}</p>
           <div className="airmail-direct">
@@ -126,6 +139,8 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
           </div>
           <p className="sr-only" role="status">{copyMessage}</p>
           {copyMessage.startsWith("Copy is") && <p className="paper-form-error">{copyMessage}</p>}
+          {available && turnstileSiteKey && !isOpening && status !== "sent" && <ContactTurnstile ref={turnstileRef} siteKey={turnstileSiteKey} onToken={setTurnstileToken} />}
+          </section>
           <form ref={formRef} className="airmail-form" onSubmit={sendLetter}>
             <fieldset disabled={status !== "idle"}><legend className="sr-only">Write a letter to Dat</legend>
               <div className="airmail-form__row"><label>Your name<input name="name" autoComplete="name" minLength={2} maxLength={80} required placeholder="Your name" /></label><label>Reply email<input name="email" type="email" autoComplete="email" maxLength={254} required placeholder="you@company.com" /></label></div>
@@ -133,9 +148,9 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
               <label>Message<textarea name="message" minLength={20} maxLength={5000} rows={4} required placeholder="Write your message…" /></label>
               <div className="airmail-honeypot" aria-hidden="true"><label>Website<input name="website" autoComplete="off" tabIndex={-1} /></label></div>
             </fieldset>
-            <div className="airmail-form__footer"><p>{available === null ? "Checking availability…" : available ? "" : "Message sending is currently unavailable."}</p><button className="paper-action" type="submit" disabled={available !== true || status !== "idle"}>{status === "sending" ? "Sending…" : status === "dispatching" ? "In flight…" : "Send by air mail"}<span aria-hidden="true">↗</span></button></div>
+            <div className="airmail-form__footer"><p>{available === null ? "Checking availability…" : available ? "" : "Message sending is currently unavailable."}</p><button className="paper-action" type="submit" disabled={available !== true || !turnstileToken || isOpening || status !== "idle"}>{status === "sending" ? "Sending…" : status === "dispatching" ? "In flight…" : "Send by air mail"}<span aria-hidden="true">↗</span></button></div>
+            <p className="paper-form-error" role="alert">{error}</p>
           </form>
-          <p className="paper-form-error" role="alert">{error}</p>
           <span ref={sentStampRef} className="airmail-sent-stamp" aria-hidden="true">SENT VIA<br />AIR MAIL<small>accepted for delivery</small></span>
         </div>
         </div>

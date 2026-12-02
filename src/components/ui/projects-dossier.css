@@ -46,7 +46,7 @@
 .dossier-features ul { margin: 0; padding-left: 17px; color: #706451; font: 13px/1.7 var(--font-body); }
 .dossier-features li + li { margin-top: 5px; }
 .dossier-contribution p { margin: 0; color: #706451; font: 13px/1.7 var(--font-body); }
-.dossier-access-note { margin: 0; padding-top: 14px; border-top: 1px solid #b6ab9755; color: #8c7258; font: 13px/1.6 var(--font-body); }
+.dossier-access-note { margin: 0 0 12px; color: #8c7258; font: 12px/1.6 var(--font-body); }
 .project-preview-pending { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 100%; padding: 24px; color: #9c8d74; background: repeating-linear-gradient(0deg, transparent 0 25px, #b2a4891a 25px 26px), #ede8dc; text-align: center; }
 .project-preview-pending svg { width: 64px; height: 48px; stroke: currentColor; stroke-width: 1; margin-bottom: 10px; }
 .project-preview-pending strong { font: 500 25px/1.2 var(--font-intro), var(--font-display); }
@@ -68,7 +68,8 @@
 .dossier-link { display: inline-flex; justify-content: space-between; align-items: center; gap: 17px; padding: 10px 13px; border: 1px solid #8d7c63; border-radius: 3px 4px 2px 3px; background: #fcf9f1; color: #51483a; box-shadow: 2px 3px #8d7c6330; text-decoration: none; font-size: 10px; }
 .dossier-link--primary { background: #ae6953; color: #fff8ed; border-color: #975b47; }
 .dossier-link[href]:hover { translate: 0 -1px; }
-.dossier-link--unavailable { border-style: dashed; opacity: .55; box-shadow: none; }
+.dossier-link--unavailable { border-style: dashed; border-color: #b6ad9d; background: #e9e6df; color: #7a7469; box-shadow: none; cursor: not-allowed; }
+.dossier-link--private { border-color: #baa98a; background: #eee5d4; color: #806e50; }
 .dossier-footer { display: flex; justify-content: flex-end; align-items: center; gap: 10px; min-height: 43px; color: #7d6c52; font-size: 10px; }
 .dossier-footer > div { display: flex; align-items: center; gap: 13px; }
 .dossier-footer button { width: 32px; height: 32px; border: 0; background: transparent; cursor: pointer; font: 20px var(--font-display); }

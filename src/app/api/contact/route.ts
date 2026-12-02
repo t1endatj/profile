@@ -1,12 +1,17 @@
 import { createHash } from "node:crypto";
+import { connection } from "next/server";
 
 const WINDOW = 10 * 60_000;
 const attempts = new Map<string, { count: number; reset: number }>();
 const MAX_BYTES = 20_000;
-const configured = () => Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL && process.env.CONTACT_TO_EMAIL);
+const configured = () => ["RESEND_API_KEY", "CONTACT_FROM_EMAIL", "CONTACT_TO_EMAIL", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"].every((name) => Boolean(process.env[name]?.trim()));
 const json = (body: object, status = 200, extra: Record<string, string> = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", ...extra } });
 
-export function GET() { return json({ available: configured() }); }
+export async function GET() {
+  // Read deployment configuration at request time, including with Cache Components.
+  await connection();
+  return json({ available: configured(), turnstileSiteKey: process.env.TURNSTILE_SITE_KEY?.trim() || null });
+}
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
@@ -53,6 +58,22 @@ export async function POST(request: Request) {
   if (subject.length < 3 || subject.length > 120 || /[\r\n\x00]/.test(subject)) return json({ error: "Please enter a subject between 3 and 120 characters." }, 400);
   if (message.length < 20 || message.length > 5000 || message.includes("\x00")) return json({ error: "Your note should be between 20 and 5,000 characters." }, 400);
   if (!/^[a-f0-9-]{36}$/i.test(submissionId)) return json({ error: "Please refresh the page and try again." }, 400);
+  const token = text("turnstileToken");
+  if (!token || token.length > 2048) return json({ error: "Complete the spam check before sending." }, 400);
+  try {
+    const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST", cache: "no-store", signal: AbortSignal.timeout(8_000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret: process.env.TURNSTILE_SECRET_KEY?.trim(), response: token }),
+    });
+    if (!verification.ok) return json({ error: "Verification is unavailable. Please try again." }, 503);
+    const check: unknown = await verification.json();
+    if (!check || typeof check !== "object" || !("success" in check) || check.success !== true
+      || !("hostname" in check) || check.hostname !== new URL(allowedOrigin).hostname
+      || !("action" in check) || check.action !== "contact") {
+      return json({ error: "Verification failed or expired. Please verify again." }, 403);
+    }
+  } catch { return json({ error: "Verification is unavailable. Please try again." }, 503); }
   try {
     const idempotency = createHash("sha256").update(JSON.stringify({ submissionId, name, email, subject, message })).digest("hex");
     const response = await fetch("https://api.resend.com/emails", {

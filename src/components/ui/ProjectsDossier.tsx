@@ -146,15 +146,20 @@ export default function ProjectsDossier({ onClose }: { onClose: () => void }) {
                 <h3>{project.title}</h3><p className="dossier-summary">{project.summary}</p>
                 {project.features && <section className="dossier-features" aria-label="Key features"><h4>Key features</h4><ul>{project.features.map((feature) => <li key={feature}>{feature}</li>)}</ul></section>}
                 {project.contribution && <section className="dossier-contribution" aria-label="My contribution"><h4>My contribution</h4><p>{project.contribution}</p></section>}
-                {!project.engineeringOnBack && <section className="dossier-engineering" aria-label="Engineering highlight"><h4>Engineering field notes</h4>
+                {!project.engineeringOnBack && project.hardestChallenge && <section className="dossier-engineering" aria-label="Engineering highlight"><h4>Engineering field notes</h4>
                   <p><strong>The challenge</strong>{project.hardestChallenge.problem}</p>
                   <p><strong>The approach</strong>{project.hardestChallenge.solution}</p>
                 </section>}
                 <ul className="dossier-tech" aria-label="Technology stack">{project.techStack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
-                {project.accessNote ? <p className="dossier-access-note">{project.accessNote}</p> : <div className="dossier-links">
-                  {project.liveUrl ? <a className="dossier-link dossier-link--primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">Visit product <span aria-hidden="true">↗</span></a> : <span className="dossier-link dossier-link--unavailable" aria-disabled="true">{project.liveUnavailableText ?? "Live demo pending"}</span>}
-                  {project.githubUrl ? <a className="dossier-link" href={project.githubUrl} target="_blank" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span></a> : <span className="dossier-link dossier-link--unavailable" aria-disabled="true">Source pending</span>}
-                </div>}
+                {project.accessNote && <p className="dossier-access-note">{project.accessNote}</p>}
+                <div className="dossier-links" role="group" aria-label="Project access">
+                  {project.website.status === "live"
+                    ? <a className="dossier-link dossier-link--primary" href={project.website.url} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>
+                    : <button type="button" className="dossier-link dossier-link--unavailable" disabled>{project.website.status === "offline" ? "Website offline" : "Website unavailable"}</button>}
+                  {project.repository.status === "public"
+                    ? <a className="dossier-link" href={project.repository.url} target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
+                    : <button type="button" className={`dossier-link dossier-link--unavailable${project.repository.status === "private" ? " dossier-link--private" : ""}`} disabled>{project.repository.status === "private" ? "Private repository" : "Repository unavailable"}</button>}
+                </div>
               </div>
             </div>
           </article>
