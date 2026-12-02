@@ -35,7 +35,7 @@ export function usePaperOverlay(onClose: () => void, kind: "airmail" | "map") {
         const restingPocketHeight = pocket.offsetHeight;
         // Keep the closed envelope substantial, then lower its front edge while
         // the sheet comes out so the complete form stays visible for writing.
-        const closedPocketHeight = Math.max(restingPocketHeight, Math.min(180, window.innerHeight * 0.26));
+        const closedPocketHeight = Math.max(restingPocketHeight, Math.min(260, window.innerHeight * 0.36));
         gsap.set(surfaceRef.current, { "--envelope-pocket-height": `${closedPocketHeight}px` });
         const tuckedY = Math.max(0, pocket.offsetTop - port.offsetTop + 24);
         // Start with a closed envelope in view, including on tall mobile forms.
