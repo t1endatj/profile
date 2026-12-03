@@ -9,6 +9,8 @@ import CloudMenuLayer from "./CloudMenuLayer";
 import SceneryParallax from "./SceneryParallax";
 import ScrollPrelude, { ScrollHint } from "./ScrollPrelude";
 import CloudModal from "@/components/ui/CloudModal";
+import AudioControls from "@/components/ui/AudioControls";
+import { playSfx } from "@/lib/audio";
 
 // Relative timeline units mapped to the full scroll distance.
 export const SCENE_TIMING = { retract: 0, zoom: 1, end: 5.6 };
@@ -67,6 +69,8 @@ export default function PapercraftStage() {
       };
 
       setReady(false);
+      const skipButton = select(".skip-opening");
+      gsap.set(skipButton, { autoAlpha: 1, y: 0 });
       const openingScale = Number.parseFloat(getComputedStyle(stage).getPropertyValue("--opening-plane-scale"));
       gsap.set(select("[data-plane]"), { x: 0, y: 0, scale: openingScale, xPercent: 17.2, yPercent: 23, force3D: false });
       const background = select("[data-scenery-background]");
@@ -109,6 +113,7 @@ export default function PapercraftStage() {
         gsap.set(select("[data-scenery-far], [data-scenery-near], [data-valley], [data-bird]"), { autoAlpha: 1, yPercent: 0 });
         gsap.set(clouds, { autoAlpha: 1, x: 0 });
         gsap.set(select("[data-swing-drop]"), { autoAlpha: 1, yPercent: 0 });
+        gsap.set(skipButton, { autoAlpha: 0 });
         setReady(true);
         stage.setAttribute("aria-busy", "false");
         stage.dataset.phase = "opening";
@@ -255,6 +260,9 @@ export default function PapercraftStage() {
           syncGreeting(sceneTime);
           syncSwing(sceneTime);
           syncInkWipe();
+          if (this.progress() === 1 && document.activeElement === skipButton[0]) {
+            stage.querySelector<HTMLButtonElement>("[data-audio-trigger]")?.focus({ preventScroll: true });
+          }
         },
         scrollTrigger: { trigger: stage, pin: true, start: "top top",
           end: () => `+=${window.innerHeight * (mobile ? 1.35 : 1.15) * (PRELUDE_TIMING.end + SCENE_TIMING.end) / SCENE_TIMING.end}`,
@@ -272,7 +280,8 @@ export default function PapercraftStage() {
           x: 0, duration: PRELUDE_TIMING.flightDuration, ease: "power3.out", immediateRender: false, force3D: false,
         }, "flight")
         .addLabel("airplane", PRELUDE_TIMING.end)
-        .add(scene, "airplane");
+        .add(scene, "airplane")
+        .to(skipButton, { autoAlpha: 0, y: -4, duration: 1.15, ease: "sine.inOut" }, PRELUDE_TIMING.end + SCENE_TIMING.end - 1.15);
 
       // Numeric positions are resolved from the pin's refreshed scroll range.
       // No scrub here: stopping the wheel does not pause the entrance.
@@ -407,19 +416,22 @@ export default function PapercraftStage() {
         <span className="sr-only">Đang tải khung cảnh</span>
         <span className="loader-dot" aria-hidden="true" /><span className="loader-dot" aria-hidden="true" /><span className="loader-dot" aria-hidden="true" />
       </div>
-      <button className="skip-opening" onClick={() => playOpeningRef.current?.()} disabled={autoPlaying} aria-label={autoPlaying ? "Playing intro automatically" : "Play intro automatically"} title={autoPlaying ? "Playing intro" : "Play intro automatically"}>
+      <div className="scene-controls">
+      <button className="scene-control-button skip-opening" onClick={() => playOpeningRef.current?.()} disabled={autoPlaying} aria-label={autoPlaying ? "Playing intro automatically" : "Play intro automatically"} title={autoPlaying ? "Playing intro" : "Play intro automatically"}>
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m7 10 7 6-7 6m9-12 7 6-7 6M27 9v14" /></svg>
       </button>
+      <AudioControls />
+      </div>
       <SceneryParallax />
       <div className="scene-canvas">
         <ScrollPrelude />
         <AirplaneRig />
       </div>
       <ScrollHint />
-      <CloudMenuLayer menuRef={menuRef} onSelectSection={setActiveSection} />
+      <CloudMenuLayer menuRef={menuRef} onSelectSection={(section) => { playSfx("bookOpen"); setActiveSection(section); }} />
       <div className="paper-grain" aria-hidden="true" />
       <noscript><p className="noscript-message">Bật JavaScript để khám phá sân khấu tương tác.</p></noscript>
     </section>
-    <CloudModal section={activeSection} onClose={() => setActiveSection(null)} />
+    <CloudModal section={activeSection} onClose={() => { playSfx("close"); setActiveSection(null); }} />
   </>;
 }

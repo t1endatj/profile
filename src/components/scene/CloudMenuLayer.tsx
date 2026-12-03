@@ -6,6 +6,7 @@ import { cloudSections, type CloudSection } from "@/data/cloudSections";
 import { cloudContours } from "@/data/cloudContours";
 import PaperAsset from "./PaperAsset";
 import HangingWoodSign from "@/components/ui/HangingWoodSign";
+import { playSfx } from "@/lib/audio";
 
 function InteractiveCloud({ className, asset, section, wires = 2, menuSide, onSelect, active, onReveal, onDismiss, flipped = false }: {
   className: string;
@@ -27,7 +28,11 @@ function InteractiveCloud({ className, asset, section, wires = 2, menuSide, onSe
     return { clipPath: `polygon(${outline.join(",")})`, bottom };
   }, [contour, flipped]);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const reveal = () => { clearTimeout(leaveTimer.current); onReveal(section.id); };
+  const reveal = () => {
+    clearTimeout(leaveTimer.current);
+    if (!active) playSfx("cloudHover");
+    onReveal(section.id);
+  };
   useEffect(() => () => clearTimeout(leaveTimer.current), []);
   return <button type="button" className={`cloud-art ${className} cloud-interactive cloud-interactive--${menuSide}`}
     data-cloud={menuSide} data-cloud-section={section.id} data-sign-open={active} aria-label={`Mở ${section.label}`} aria-controls="cloud-modal" aria-haspopup="dialog"

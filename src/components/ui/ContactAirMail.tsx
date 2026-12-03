@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import { CONTACT } from "@/data/contact";
 import { CONTACT_COOLDOWN_MS, isValidContactEmail } from "@/lib/contactValidation";
+import { playSfx } from "@/lib/audio";
 import ContactTurnstile, { type ContactTurnstileHandle } from "./ContactTurnstile";
 import { usePaperOverlay } from "./usePaperOverlay";
 import "./paper-destinations.css";
@@ -125,6 +126,7 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
     gsap.set(port, { height: portHeight });
     if (reduceRef.current) {
       gsap.set(envelope, { "--envelope-pocket-height": `${closedPocketHeight}px` });
+      playSfx("send");
       complete(); return;
     }
     const flightDistance = Math.max(window.innerWidth, window.innerHeight * 1.5) + 180;
@@ -144,6 +146,7 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
       // The pocket and flap mask the plane until its nose clears the mouth.
       // All flight coordinates are relative to that mouth, including on mobile.
       .addLabel("planeLaunch")
+      .call(() => playSfx("send"), [], "planeLaunch")
       .to(planeRef.current, { autoAlpha: 1, duration: 0.24, ease: "sine.in" }, "planeLaunch")
       .to(planeRef.current, { x: flightDistance, y: 28 - flightDistance * 0.65, duration: flightDuration, ease: "power2.in" }, "planeLaunch")
       .set(planeRef.current, { autoAlpha: 0 }, `planeLaunch+=${flightDuration}`);
