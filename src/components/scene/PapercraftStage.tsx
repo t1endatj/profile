@@ -10,6 +10,7 @@ import SceneryParallax from "./SceneryParallax";
 import ScrollPrelude, { ScrollHint } from "./ScrollPrelude";
 import CloudModal from "@/components/ui/CloudModal";
 import AudioControls from "@/components/ui/AudioControls";
+import PaperNavigation from "@/components/ui/PaperNavigation";
 import { playSfx } from "@/lib/audio";
 
 // Relative timeline units mapped to the full scroll distance.
@@ -33,6 +34,7 @@ export default function PapercraftStage() {
   const stageRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const playOpeningRef = useRef<(() => void) | null>(null);
+  const cancelOpeningRef = useRef<(() => void) | null>(null);
   const introCompleteRef = useRef(false);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [activeSection, setActiveSection] = useState<CloudSection | null>(null);
@@ -61,6 +63,7 @@ export default function PapercraftStage() {
         removeWheelListener();
         menu.style.zIndex = originalMenuDepth;
         playOpeningRef.current = null;
+        cancelOpeningRef.current = null;
         setReady(false);
       };
       const setReady = (ready: boolean) => {
@@ -323,6 +326,7 @@ export default function PapercraftStage() {
         window.removeEventListener("keydown", cancelOnKey, true);
         setAutoPlaying(false);
       };
+      cancelOpeningRef.current = cancelAutoOpening;
       finishAutoOpening = () => {
         if (!autoFinished || stage.dataset.ready !== "true") return;
         cancelAutoOpening();
@@ -410,6 +414,12 @@ export default function PapercraftStage() {
     return () => media.revert();
   }, []);
 
+  function openSection(section: CloudSection) {
+    cancelOpeningRef.current?.();
+    playSfx("bookOpen");
+    setActiveSection(section);
+  }
+
   return <>
     <section ref={stageRef} className="papercraft-stage" data-phase="loading" aria-busy="true" aria-label="Sân khấu máy bay giấy. Cuộn xuống để khám phá portfolio.">
       <div className="scene-loader" data-scene-loader role="status">
@@ -421,6 +431,7 @@ export default function PapercraftStage() {
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m7 10 7 6-7 6m9-12 7 6-7 6M27 9v14" /></svg>
       </button>
       <AudioControls />
+      <PaperNavigation onSelect={openSection} onOpen={() => cancelOpeningRef.current?.()} />
       </div>
       <SceneryParallax />
       <div className="scene-canvas">
@@ -428,7 +439,7 @@ export default function PapercraftStage() {
         <AirplaneRig />
       </div>
       <ScrollHint />
-      <CloudMenuLayer menuRef={menuRef} onSelectSection={(section) => { playSfx("bookOpen"); setActiveSection(section); }} />
+      <CloudMenuLayer menuRef={menuRef} onSelectSection={openSection} />
       <div className="paper-grain" aria-hidden="true" />
       <noscript><p className="noscript-message">Bật JavaScript để khám phá sân khấu tương tác.</p></noscript>
     </section>

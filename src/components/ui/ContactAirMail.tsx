@@ -12,6 +12,12 @@ import "./paper-destinations.css";
 type Status = "idle" | "sending" | "dispatching" | "sent";
 const SENT_UNTIL_KEY = "dat:contact-sent-until:v1";
 
+function closedEnvelopePose(envelope: HTMLElement, openPocketHeight: number) {
+  const height = Math.max(openPocketHeight, Math.min(260, Math.max(200, window.innerHeight * 0.36)));
+  const top = Math.max(84, (window.innerHeight - height) / 2);
+  return { height, y: top - (envelope.getBoundingClientRect().bottom - height) };
+}
+
 export default function ContactAirMail({ onClose }: { onClose: () => void }) {
   const { dialogRef, surfaceRef, requestClose, reduceRef, closingRef, isOpening } = usePaperOverlay(onClose, "airmail");
   const [available, setAvailable] = useState<boolean | null>(null);
@@ -65,7 +71,10 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
     if (isOpening || status !== "idle" || restoredSentUntilRef.current <= Date.now()) return;
     restoredSentUntilRef.current = 0;
     const envelope = envelopeRef.current!;
-    gsap.set(envelope, { height: envelope.offsetHeight, "--envelope-pocket-height": `${Math.max(pocketRef.current!.offsetHeight, Math.min(260, window.innerHeight * 0.36))}px` });
+    const closed = closedEnvelopePose(envelope, pocketRef.current!.offsetHeight);
+    gsap.set(envelope, { height: envelope.offsetHeight, y: closed.y, "--envelope-pocket-height": `${closed.height}px` });
+    gsap.set(flapRef.current, { rotationX: 0, zIndex: 4 });
+    gsap.set(mouthShadowRef.current, { opacity: 0 });
     setStatus("sent");
   }, [isOpening, status]);
 
@@ -119,13 +128,15 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
     const envelopeHeight = envelope.offsetHeight;
     const portHeight = port.offsetHeight;
     const tuckedY = Math.max(0, pocketRef.current!.offsetTop - port.offsetTop + 24);
-    const closedPocketHeight = Math.max(openPocketHeight, Math.min(260, window.innerHeight * 0.36));
+    const closed = closedEnvelopePose(envelope, openPocketHeight);
     // Resolve clamp() before GSAP interpolates this custom property. Mixing its
     // three CSS lengths with a single pixel target distorts the lip mid-tween.
     gsap.set(envelope, { height: envelopeHeight, "--envelope-pocket-height": `${openPocketHeight}px` });
     gsap.set(port, { height: portHeight });
     if (reduceRef.current) {
-      gsap.set(envelope, { "--envelope-pocket-height": `${closedPocketHeight}px` });
+      gsap.set(envelope, { y: closed.y, "--envelope-pocket-height": `${closed.height}px` });
+      gsap.set(flapRef.current, { rotationX: 0, zIndex: 4 });
+      gsap.set(mouthShadowRef.current, { opacity: 0 });
       playSfx("send");
       complete(); return;
     }
@@ -138,7 +149,7 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
       .fromTo(sentStampRef.current, { scale: 1.8, rotation: -20, autoAlpha: 0 }, { scale: 1, rotation: -9, autoAlpha: 1, duration: 0.35, ease: "back.out(1.6)" })
       .to(mouthShadowRef.current, { opacity: 0.6, duration: 0.2, delay: 0.45 })
       .to(letterRef.current, { y: tuckedY, rotation: 0, duration: 1, ease: "sine.inOut" }, "<")
-      .to(envelope, { "--envelope-pocket-height": `${closedPocketHeight}px`, duration: 1, ease: "sine.inOut" }, "<")
+      .to(envelope, { y: closed.y, "--envelope-pocket-height": `${closed.height}px`, duration: 1, ease: "sine.inOut" }, "<")
       .to(flapRef.current, { rotationX: 90, duration: 0.25, ease: "power2.in" })
       .set(flapRef.current, { zIndex: 4 })
       .to(flapRef.current, { rotationX: 0, duration: 0.25, ease: "power2.out" })
@@ -189,7 +200,7 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
     if (cooldownUntilRef.current > Date.now()) return;
     animationRef.current?.kill();
     setStatus("idle"); setError(""); setEmailError(""); attemptRef.current = { payload: "", id: "" };
-    gsap.set(envelopeRef.current, { clearProps: "height,--envelope-pocket-height" });
+    gsap.set(envelopeRef.current, { clearProps: "height,transform,--envelope-pocket-height" });
     gsap.set(letterPortRef.current, { clearProps: "height" });
     gsap.set(letterRef.current, { clearProps: "transform,opacity,visibility" });
     gsap.set(flapRef.current, { rotationX: 180, zIndex: 0 });
@@ -250,15 +261,12 @@ export default function ContactAirMail({ onClose }: { onClose: () => void }) {
       </svg>
     </span>
         <div ref={pocketRef} className="airmail-envelope__pocket" data-envelope-pocket aria-hidden="true"><span>PAR AVION / DAT</span></div>
-        {status === "sent" && <div className="airmail-receipt-port">
-          <section className="airmail-delivered" aria-labelledby="airmail-sent-title">
-            <span className="airmail-receipt-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" /><path d="m12 20 5 5 11-11" /></svg></span>
+        {status === "sent" && <section className="airmail-confirmation" aria-labelledby="airmail-sent-title">
             <span className="paper-eyebrow">SENT VIA AIR MAIL</span>
             <h3 id="airmail-sent-title" ref={successRef} tabIndex={-1}>Message sent.</h3>
             <p>Thanks for reaching out. I’ll reply to the email you provided.</p>
             <button type="button" className="paper-small-button" onClick={writeAgain} disabled={isCoolingDown}>{isCoolingDown ? "Message sent ✓" : "Write another message ↗"}</button>
-          </section>
-        </div>}
+        </section>}
       </div>
 
       </div>
