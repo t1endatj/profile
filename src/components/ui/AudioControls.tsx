@@ -2,8 +2,12 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { getAudioSettings, getServerAudioSettings, pauseAudio, restoreAudioSettings, subscribeAudioSettings, syncAudioVisibility, unlockAudio, updateAudioSettings, type AudioChannel } from "@/lib/audio";
+import type { SkyMode } from "@/lib/skyMode";
 
-export default function AudioControls() {
+export default function AudioControls({ skyMode, onSkyModeChange }: {
+  skyMode: SkyMode;
+  onSkyModeChange: (mode: SkyMode) => void;
+}) {
   const [open, setOpen] = useState(false);
   const settings = useSyncExternalStore(subscribeAudioSettings, getAudioSettings, getServerAudioSettings);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -52,19 +56,24 @@ export default function AudioControls() {
     updateAudioSettings({ ...getAudioSettings(), [channel]: { volume } });
   }
 
-  const audible = settings.music.volume > 0 || settings.sfx.volume > 0;
-
   return <div ref={rootRef} className="sound-control">
-    <button ref={buttonRef} type="button" className="scene-control-button sound-trigger" data-audio-trigger aria-label="Sound settings" aria-expanded={open} aria-controls={panelId} aria-haspopup="dialog" title="Sound settings" onClick={() => { unlockAudio(); setOpen((value) => !value); }}>
+    <button ref={buttonRef} type="button" className="scene-control-button sound-trigger" data-audio-trigger aria-label="Settings" aria-expanded={open} aria-controls={panelId} aria-haspopup="dialog" title="Settings" onClick={() => { unlockAudio(); setOpen((value) => !value); }}>
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="m5.5 12 5-.2 6.8-5.1.5 18.6-7.3-5.1-4.7-.1Z" fill="#ede4d2" />
-        <path d="m10.5 11.8.2 8.4M7.5 14.3l.1 3.8" opacity=".45" strokeWidth=".8" />
-        {audible ? <><path d="M21 11.2c2.6 2.4 2.6 7.2.1 9.6M24.8 7.5c4.6 4.6 4.8 12.4.3 17" /><path d="m23.5 9 .8.8M26.2 22.5l-.7.9" opacity=".3" strokeWidth=".8" /></> : <path d="m22 13 5 6m-.2-6.2-4.6 6.6" />}
+        <path d="M7 21c-2-4-1-10 3-13 5-4 12-2 15 3 2 3 2 7 0 10M6 25h20" />
+        <path className="sound-trigger__paper" d="M12 21c-3-2-3-6 0-9 3-2 7-1 9 2 1 3 0 5-2 7Z" fill="var(--settings-icon-paper, #ede4d2)" />
+        <path d="m16 17 3-3m-12-3 2 1m7-6v2m9 3-2 1" />
       </svg>
     </button>
-    {open && <div id={panelId} className="sound-panel" role="dialog" aria-label="Sound settings">
-      <div className="sound-panel__heading"><span>Sound</span><button type="button" aria-label="Close sound settings" onClick={() => { setOpen(false); buttonRef.current?.focus({ preventScroll: true }); }}>×</button></div>
-      {(["music", "sfx"] as const).map((channel) => <div key={channel} className="sound-channel" data-muted={settings[channel].volume === 0}>
+    {open && <div id={panelId} className="sound-panel" role="dialog" aria-label="Settings">
+      <div className="sound-panel__heading"><span>Settings</span><button type="button" aria-label="Close settings" onClick={() => { setOpen(false); buttonRef.current?.focus({ preventScroll: true }); }}>×</button></div>
+      <fieldset className="sky-switch">
+        <legend>Sky</legend>
+        <div className="sky-switch__options">
+          <button type="button" aria-pressed={skyMode === "day"} onClick={() => onSkyModeChange("day")}>Day</button>
+          <button type="button" aria-pressed={skyMode === "night"} onClick={() => onSkyModeChange("night")}>Night</button>
+        </div>
+      </fieldset>
+      {(["music", "sfx"] as const).map((channel) => <div key={channel} className="sound-channel">
         <div className="sound-channel__heading"><label htmlFor={`${panelId}-${channel}`}>{channel === "music" ? "Music" : "SFX"}</label></div>
         <div className="sound-channel__volume"><input id={`${panelId}-${channel}`} type="range" min="0" max="100" step="1" value={settings[channel].volume} aria-label={channel === "music" ? "Music volume" : "Sound effects volume"} style={{ "--volume": `${settings[channel].volume}%` } as CSSProperties} onChange={(event) => changeVolume(channel, Number(event.target.value))} /><span aria-hidden="true">{settings[channel].volume}</span></div>
       </div>)}

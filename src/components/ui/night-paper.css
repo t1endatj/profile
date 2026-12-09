@@ -1,0 +1,126 @@
+@property --panel-sheen {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fffaf066;
+}
+
+@property --sound-track-active {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b07b62;
+}
+
+@property --sound-track-empty {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d9cfbb;
+}
+
+html { --paper-ui-transition: .48s ease-in-out; }
+
+html,
+.papercraft-stage :where(
+  .scene-control-button,
+  .sound-panel,
+  .paper-navigation__panel,
+  .paper-navigation__description,
+  .paper-navigation__panel li,
+  .paper-navigation__panel li > button,
+  .paper-navigation__arrow,
+  .sound-panel__heading > button,
+  .sky-switch,
+  .sky-switch__options button,
+  .sound-channel,
+  .sound-channel__volume > span,
+  .scroll-hint,
+  .intro-copy__ink,
+  .intro-copy__ink em
+) {
+  transition: background-color var(--paper-ui-transition), border-color var(--paper-ui-transition),
+    color var(--paper-ui-transition), box-shadow var(--paper-ui-transition), --panel-sheen var(--paper-ui-transition);
+}
+
+.sound-panel::before, .paper-navigation__panel::before {
+  transition: background-color var(--paper-ui-transition), border-color var(--paper-ui-transition);
+}
+
+.sound-trigger__paper { transition: fill var(--paper-ui-transition); }
+
+.sound-channel input[type="range"] {
+  transition: --sound-track-active var(--paper-ui-transition), --sound-track-empty var(--paper-ui-transition);
+}
+.sound-channel input[type="range"]::-webkit-slider-thumb {
+  transition: background-color var(--paper-ui-transition), border-color var(--paper-ui-transition);
+}
+.sound-channel input[type="range"]::-moz-range-thumb {
+  transition: background-color var(--paper-ui-transition), border-color var(--paper-ui-transition);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { --paper-ui-transition: 0s; }
+}
+
+html[data-theme="night"] {
+  --night-paper: #303c49;
+  background: var(--night-paper);
+}
+
+[data-theme="night"] .papercraft-stage {
+  color-scheme: dark;
+  --paper: var(--night-paper);
+  --ink: #efeadf;
+  --terracotta: #e2aa93;
+  --night-deep: #222d38;
+  --night-raised: #3d4b5a;
+  --night-edge: #687684;
+  --night-rule: #a4b4c04d;
+  --night-muted: #c5c9cb;
+  --night-hover: #4c5e6d;
+  --night-shadow: #11182170;
+}
+
+[data-theme="night"] .papercraft-stage ::selection { color: var(--night-deep); background: var(--terracotta); }
+
+[data-theme="night"] :is(.scene-control-button, .sound-panel, .paper-navigation__panel) {
+  color: var(--ink);
+  border-color: var(--night-edge);
+  box-shadow: 2px 3px 0 var(--night-deep), 0 8px 20px var(--night-shadow);
+}
+
+[data-theme="night"] .scene-control-button { background: var(--paper); }
+[data-theme="night"] :is(.sound-panel, .paper-navigation__panel) { --panel-sheen: #a1b6cf13; }
+[data-theme="night"] .sound-trigger { --settings-icon-paper: #718496; }
+
+[data-theme="night"] :is(.sound-panel, .paper-navigation__panel)::before { border-color: var(--night-edge); }
+
+[data-theme="night"] :is(.sky-switch, .sound-channel + .sound-channel, .paper-navigation__description, .paper-navigation__panel li + li) {
+  border-color: var(--night-rule);
+}
+
+[data-theme="night"] :is(.paper-navigation__description, .sound-channel__volume > span, .sound-panel__heading > button) { color: var(--night-muted); }
+[data-theme="night"] .paper-navigation__panel li > button { color: var(--ink); }
+[data-theme="night"] .paper-navigation__arrow { color: var(--terracotta); }
+[data-theme="night"] .sky-switch__options button { background: var(--night-raised); border-color: var(--night-edge); }
+[data-theme="night"] :is(.scene-control-button:hover, .scene-control-button[aria-expanded="true"], .paper-navigation__panel li > button:hover, .sky-switch__options button:hover) {
+  color: var(--terracotta);
+  background: var(--night-hover);
+}
+[data-theme="night"] .sky-switch__options button[aria-pressed="true"] {
+  border-color: var(--terracotta);
+  background: #574449;
+  color: var(--ink);
+}
+[data-theme="night"] .sound-channel input[type="range"] {
+  --sound-track-active: var(--terracotta);
+  --sound-track-empty: var(--night-edge);
+}
+[data-theme="night"] .sound-channel input[type="range"]::-webkit-slider-thumb { background: var(--ink); border-color: var(--night-edge); }
+[data-theme="night"] .sound-channel input[type="range"]::-moz-range-thumb { background: var(--ink); border-color: var(--night-edge); }
+
+[data-theme="night"] :is(.scroll-hint, .intro-copy__ink) { color: var(--ink); }
+[data-theme="night"] .intro-copy__ink em { color: var(--terracotta); }
+[data-theme="night"] :is(.cloud-hint__ring, .cloud-hint__glint, .cloud-hint__echo) { stroke: #e0ceab; }
+
+[data-theme="night"] :is(.passport-dialog, .projects-dialog, .paper-overlay, .cloud-modal, .project-image-viewer)::backdrop {
+  background-color: #111923ad;
+}

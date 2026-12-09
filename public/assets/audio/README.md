@@ -3,7 +3,7 @@
 The four WAV clips below are short, quiet edits of Kenney sounds released under
 CC0. Original license notices are preserved alongside these files.
 
-`lofi.m4a` is the owner-supplied background music, copied unchanged. It loops and
+`killswitch-lullaby-wind.m4a` is the user-supplied background music, copied unchanged. It loops and
 attempts autoplay at volume 25. If the browser blocks audible autoplay, playback
 starts at the next click, tap, or key press. Later saved volume choices, including
 mute, are respected. It is separate from the Kenney clips below.

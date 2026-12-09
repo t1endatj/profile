@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Cormorant_Garamond } from "next/font/google";
+import { SKY_MODE_STORAGE_KEY } from "@/lib/skyMode";
 import "./globals.css";
 
 const introFont = Cormorant_Garamond({
@@ -18,5 +19,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="vi" className={introFont.variable}><body>{children}</body></html>;
+  // Restore the sky before the first paint. The saved value is only available in the browser.
+  const restoreSky = `try{if(localStorage.getItem(${JSON.stringify(SKY_MODE_STORAGE_KEY)})==="night")document.documentElement.dataset.theme="night"}catch{}`;
+  return <html lang="vi" className={introFont.variable} suppressHydrationWarning>
+    <head><script dangerouslySetInnerHTML={{ __html: restoreSky }} /></head>
+    <body>{children}</body>
+  </html>;
 }

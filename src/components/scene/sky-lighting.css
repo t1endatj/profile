@@ -1,0 +1,139 @@
+.papercraft-stage {
+  --moon-x: 32%;
+  --sky-transition: 1.45s ease-in-out;
+}
+
+.papercraft-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#28384c, #516074 65%, #656964);
+  opacity: 0;
+  transition: opacity var(--sky-transition);
+}
+
+.papercraft-stage .scenery {
+  isolation: isolate;
+}
+
+.scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background:
+    radial-gradient(ellipse at var(--moon-x) 10%, #a0b6df 0%, #91a9d156 34%, transparent 59%),
+    linear-gradient(180deg, #506391 0%, #758aaf 56%, #a2afbe 100%);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity var(--sky-transition);
+}
+
+.scenery__background > .paper-asset-frame, .scenery__layer, .scene-canvas .paper-asset {
+  transition: filter var(--sky-transition);
+}
+
+.village-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .55s ease-out;
+}
+
+[data-scene-complete="true"] .village-lights { visibility: visible; }
+[data-theme="night"] [data-scene-complete="true"] .village-lights { opacity: 1; }
+
+.cloud-art > .paper-asset-frame,
+.cloud-interactive__art > .paper-asset-frame {
+  transition: opacity var(--sky-transition);
+}
+
+.cloud-interactive__art {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.cloud-interactive__art > .paper-asset-frame + .paper-asset-frame {
+  filter: sepia(.38) hue-rotate(174deg) saturate(.8) brightness(.64);
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+}
+
+.paper-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity var(--sky-transition);
+}
+
+.paper-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #d7d6c9;
+  opacity: .52;
+}
+
+.paper-star[data-cutout="true"] {
+  border-radius: 0;
+  background: linear-gradient(125deg, #fff1ce 45%, #bfb095);
+  clip-path: polygon(51% 0, 63% 39%, 100% 48%, 66% 62%, 52% 100%, 37% 64%, 0 52%, 38% 39%);
+  opacity: .82;
+  rotate: 9deg;
+}
+
+[data-theme="night"] .paper-star[data-cutout="true"] {
+  animation: paper-starlight 6.8s ease-in-out infinite;
+}
+
+.paper-star:nth-child(3n) { animation-delay: -2.2s; }
+.paper-star:nth-child(4n) { animation-delay: -4.6s; }
+.paper-star:nth-child(5n) { animation-delay: -5.2s; }
+
+@keyframes paper-starlight {
+  0%, 48%, 100% { opacity: .73; scale: 1; }
+  70% { opacity: .96; scale: 1.07; }
+}
+
+[data-theme="night"] .papercraft-stage::before { opacity: 1; }
+[data-theme="night"] .scenery::after { opacity: 1; }
+[data-theme="night"] .paper-stars { opacity: 1; }
+[data-theme="night"] .scenery__background > .paper-asset-frame { filter: brightness(.71) saturate(.76); }
+[data-theme="night"] .scenery__layer { filter: brightness(.71) saturate(.76) drop-shadow(2px 7px 4px #3a38351c); }
+[data-theme="night"] .scene-canvas .paper-asset { filter: brightness(.84) saturate(.76); }
+[data-theme="night"] .cloud-interactive__art > .paper-asset-frame:first-child { opacity: 0; }
+[data-theme="night"] .cloud-interactive__art > .paper-asset-frame + .paper-asset-frame { opacity: 1; }
+[data-theme="night"] .cloud-art:not(.cloud-interactive) > .paper-asset-frame { opacity: 0; }
+
+.hanging-board :where(stop, path, g, ellipse, text) {
+  transition: stop-color var(--sky-transition), fill var(--sky-transition), stroke var(--sky-transition);
+}
+
+[data-theme="night"] .hanging-board {
+  --sign-wood-light: #b9a891;
+  --sign-wood-mid: #ab9983;
+  --sign-wood-dark: #9f8c79;
+  --sign-edge: #64574f;
+  --sign-grain: #6f5e52;
+  --sign-rim: #d8c7ad;
+  --sign-shadow: #383138;
+  --sign-rope: #b8ab9b;
+  --sign-ink: #3e342d;
+  --sign-ink-edge: #d0bfa7;
+}
+
+@media (max-width: 700px) {
+  .papercraft-stage { --moon-x: 24%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .papercraft-stage { --sky-transition: 0s; }
+  .village-lights { transition: none; }
+  [data-theme="night"] .paper-star[data-cutout="true"] { animation: none; }
+}

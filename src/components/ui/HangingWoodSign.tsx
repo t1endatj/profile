@@ -146,11 +146,13 @@ export default function HangingWoodSign({ active, ropes = 2, label, cloudBottom 
     <svg viewBox="0 0 220 160" fill="none" focusable="false">
       <defs>
         <linearGradient id={`${id}-wood`} x1="20" y1="-34" x2="45" y2="34" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ddc39d" /><stop offset=".48" stopColor="#c7a77c" /><stop offset="1" stopColor="#bd9a70" />
+          <stop stopColor="var(--sign-wood-light, #ddc39d)" />
+          <stop offset=".48" stopColor="var(--sign-wood-mid, #c7a77c)" />
+          <stop offset="1" stopColor="var(--sign-wood-dark, #bd9a70)" />
         </linearGradient>
         <pattern id={`${id}-fibers`} width="17" height="13" patternUnits="userSpaceOnUse">
-          <path d="M0 3 9 2.4M5 8l12-.5M0 11l4-.3" stroke="#6c5843" strokeWidth=".45" opacity=".16" />
-          <path d="m2 5 11-.4M10 12l7-.3" stroke="#fff7df" strokeWidth=".7" opacity=".45" />
+          <path d="M0 3 9 2.4M5 8l12-.5M0 11l4-.3" stroke="var(--sign-grain, #6c5843)" strokeWidth=".45" opacity=".16" />
+          <path d="m2 5 11-.4M10 12l7-.3" stroke="var(--sign-rim, #fff7df)" strokeWidth=".7" opacity=".45" />
         </pattern>
         <clipPath id={`${id}-clearance`} clipPathUnits="userSpaceOnUse">
           <path data-sign-clearance d="M -300 40 H 520 V 1000 H -300 Z" />
@@ -168,18 +170,18 @@ export default function HangingWoodSign({ active, ropes = 2, label, cloudBottom 
       </g>
       <g data-sign-reveal opacity="0" clipPath={`url(#${id}-clearance)`}>
       <g data-sign-plank transform="translate(110 -8) rotate(-4)">
-        <path d="m-90-27 177 1 5 5-1 53-175 3-7-5Z" fill="#70583f" opacity=".2" transform="translate(2 3)" />
-        <path className="wood-sign__edge" d="m-91-31 57-1 44 1 78-2 4 5-1 56-46 3-79-2-56 2-3-6 1-48Z" fill={`url(#${id}-wood)`} stroke="#6a5945" strokeWidth="1.35" strokeLinejoin="round" />
+        <path d="m-90-27 177 1 5 5-1 53-175 3-7-5Z" fill="var(--sign-shadow, #70583f)" opacity=".2" transform="translate(2 3)" />
+        <path className="wood-sign__edge" d="m-91-31 57-1 44 1 78-2 4 5-1 56-46 3-79-2-56 2-3-6 1-48Z" fill={`url(#${id}-wood)`} stroke="var(--sign-edge, #6a5945)" strokeWidth="1.35" strokeLinejoin="round" />
         <path d="m-91-31 57-1 44 1 78-2 4 5-1 56-46 3-79-2-56 2-3-6 1-48Z" fill={`url(#${id}-fibers)`} />
-        <path d="M-86-27q78 2 171-2M-87 26q88-2 173 0" stroke="#f5e2bd" strokeWidth="1.1" opacity=".65" />
-        <g stroke="#7c6348" strokeWidth=".65" opacity=".52" strokeLinecap="round">
+        <path d="M-86-27q78 2 171-2M-87 26q88-2 173 0" stroke="var(--sign-rim, #f5e2bd)" strokeWidth="1.1" opacity=".65" />
+        <g stroke="var(--sign-grain, #7c6348)" strokeWidth=".65" opacity=".52" strokeLinecap="round">
           <path d="M-84-21c28-4 42 4 65 0s51-4 103-2M-85-15c21-3 36 2 46 0M31-16c20-3 34 3 52-1M-84 18c33 3 46-4 70-1s43 4 98 0M-84 23c43 2 60-3 78-1M37 23c19-1 30 1 46-1" />
           <path d="M-86 2c12-7 29-7 38-2s-3 10-18 8-19-4-14-8 21-3 23 0-8 4-14 2M51 11c11-5 23-6 33-4M58 14c8-3 17-4 27-3" />
           <path d="m-88-7 12-1m-11 19 9-1m94-34 17-1m47 20 8 1" opacity=".55" />
         </g>
         {(ropes === 1 ? [0] : [-50, 50]).map((x) => <g key={x}>
-          <ellipse cx={x} cy="-28" rx="3.1" ry="2.4" fill="#7d684e" stroke="#5b503f" strokeWidth=".7" />
-          <path d={`M ${x - 1.8} -34 q-1 10 2 9`} stroke="#b69d77" strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx={x} cy="-28" rx="3.1" ry="2.4" fill="var(--sign-grain, #7d684e)" stroke="var(--sign-edge, #5b503f)" strokeWidth=".7" />
+          <path d={`M ${x - 1.8} -34 q-1 10 2 9`} stroke="var(--sign-rope, #b69d77)" strokeWidth="2" strokeLinecap="round" />
         </g>)}
         <text className="wood-sign__label" y="8" textAnchor="middle">{label}</text>
       </g>

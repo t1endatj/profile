@@ -44,7 +44,10 @@ function InteractiveCloud({ className, asset, section, wires = 2, menuSide, onSe
     onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) reveal(); }}
     onBlur={() => onDismiss(section.id)}
     onClick={() => { clearTimeout(leaveTimer.current); onSelect(section); }}>
-    <PaperAsset src={asset} sizes="65vw" />
+    <span className="cloud-interactive__art" aria-hidden="true">
+      <PaperAsset src={asset} sizes="65vw" />
+      <PaperAsset src={asset} sizes="65vw" />
+    </span>
     <span className="cloud-interactive__hit" aria-hidden="true" style={{ clipPath: geometry?.clipPath }} />
     <span className="cloud-hint" aria-hidden="true">
       <svg viewBox="0 0 32 32" fill="none" focusable="false">

@@ -1,17 +1,19 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { CloudSection } from "@/data/cloudSections";
 import AirplaneRig from "./AirplaneRig";
 import CloudMenuLayer from "./CloudMenuLayer";
 import SceneryParallax from "./SceneryParallax";
+import HangingCelestial from "./HangingCelestial";
 import ScrollPrelude, { ScrollHint } from "./ScrollPrelude";
 import CloudModal from "@/components/ui/CloudModal";
 import AudioControls from "@/components/ui/AudioControls";
 import PaperNavigation from "@/components/ui/PaperNavigation";
 import { playSfx } from "@/lib/audio";
+import { getServerSkyMode, getSkyMode, saveSkyMode, subscribeSkyMode, type SkyMode } from "@/lib/skyMode";
 
 // Relative timeline units mapped to the full scroll distance.
 export const SCENE_TIMING = { retract: 0, zoom: 1, end: 5.6 };
@@ -38,6 +40,13 @@ export default function PapercraftStage() {
   const introCompleteRef = useRef(false);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [activeSection, setActiveSection] = useState<CloudSection | null>(null);
+  const [showCelestial, setShowCelestial] = useState(false);
+  const skyMode = useSyncExternalStore(subscribeSkyMode, getSkyMode, getServerSkyMode);
+  const [skyLighting, setSkyLighting] = useState<SkyMode | null>(null);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = skyLighting ?? getSkyMode();
+  }, [skyLighting]);
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -54,7 +63,14 @@ export default function PapercraftStage() {
       let removeWheelListener = () => {};
       let cancelAutoOpening = () => {};
       let finishAutoOpening = () => {};
+      let atFullScene = false;
       const originalMenuDepth = menu.style.zIndex;
+      const syncCelestial = (complete: boolean) => {
+        if (atFullScene === complete) return;
+        atFullScene = complete;
+        setShowCelestial(complete);
+        if (!complete) setSkyLighting(getSkyMode());
+      };
       const cleanup = () => {
         disposed = true;
         timers.forEach(window.clearTimeout);
@@ -65,6 +81,7 @@ export default function PapercraftStage() {
         playOpeningRef.current = null;
         cancelOpeningRef.current = null;
         setReady(false);
+        syncCelestial(false);
       };
       const setReady = (ready: boolean) => {
         menu.inert = !ready;
@@ -121,6 +138,7 @@ export default function PapercraftStage() {
         stage.setAttribute("aria-busy", "false");
         stage.dataset.phase = "opening";
         introCompleteRef.current = true;
+        syncCelestial(true);
         return cleanup;
       }
 
@@ -263,7 +281,9 @@ export default function PapercraftStage() {
           syncGreeting(sceneTime);
           syncSwing(sceneTime);
           syncInkWipe();
-          if (this.progress() === 1 && document.activeElement === skipButton[0]) {
+          const complete = this.progress() === 1;
+          syncCelestial(complete);
+          if (complete && document.activeElement === skipButton[0]) {
             stage.querySelector<HTMLButtonElement>("[data-audio-trigger]")?.focus({ preventScroll: true });
           }
         },
@@ -421,7 +441,7 @@ export default function PapercraftStage() {
   }
 
   return <>
-    <section ref={stageRef} className="papercraft-stage" data-phase="loading" aria-busy="true" aria-label="Sân khấu máy bay giấy. Cuộn xuống để khám phá portfolio.">
+    <section ref={stageRef} className="papercraft-stage" data-phase="loading" data-scene-complete={showCelestial} aria-busy="true" aria-label="Sân khấu máy bay giấy. Cuộn xuống để khám phá portfolio.">
       <div className="scene-loader" data-scene-loader role="status">
         <span className="sr-only">Đang tải khung cảnh</span>
         <span className="loader-dot" aria-hidden="true" /><span className="loader-dot" aria-hidden="true" /><span className="loader-dot" aria-hidden="true" />
@@ -430,10 +450,14 @@ export default function PapercraftStage() {
       <button className="scene-control-button skip-opening" onClick={() => playOpeningRef.current?.()} disabled={autoPlaying} aria-label={autoPlaying ? "Playing intro automatically" : "Play intro automatically"} title={autoPlaying ? "Playing intro" : "Play intro automatically"}>
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m7 10 7 6-7 6m9-12 7 6-7 6M27 9v14" /></svg>
       </button>
-      <AudioControls />
+      <AudioControls skyMode={skyMode} onSkyModeChange={(mode) => {
+        saveSkyMode(mode);
+        if (!showCelestial) setSkyLighting(mode);
+      }} />
       <PaperNavigation onSelect={openSection} onOpen={() => cancelOpeningRef.current?.()} />
       </div>
       <SceneryParallax />
+      {showCelestial && <HangingCelestial mode={skyMode} onDrop={setSkyLighting} />}
       <div className="scene-canvas">
         <ScrollPrelude />
         <AirplaneRig />
