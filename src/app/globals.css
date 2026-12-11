@@ -91,6 +91,44 @@ button:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 7px
 .airplane-entry { position: relative; width: 100%; height: 100%; transform: translateX(120vw); }
 .airplane-rig { width: 100%; height: 100%; position: relative; transform: translate(17.2%, 23%) scale(var(--opening-plane-scale)); transform-origin: 32.8% 58.2%; }
 .airplane-shell { position: absolute; inset: 0; z-index: 2; filter: drop-shadow(1px 4px 8px rgba(58, 56, 53, 0.1)); }
+.airplane-socials {
+  --stamp-ink: #5f5143;
+  --stamp-edge: #7f6c54a6;
+  --stamp-paper: #fff7e759;
+  --stamp-highlight: #fff3d8;
+  --stamp-accent: #854e3a;
+  position: absolute;
+  z-index: 4;
+  left: max(14.5%, 39px);
+  top: 65.5%;
+  width: max(18%, 72px);
+  translate: -50% -50%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  transition: opacity .24s ease;
+}
+.airplane-socials[inert] { opacity: 0; pointer-events: none; }
+.airplane-socials a { display: grid; min-height: 44px; place-items: center; text-decoration: none; }
+.airplane-socials__stamp {
+  display: grid;
+  width: clamp(16px, 80%, 25px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--stamp-edge);
+  border-radius: 48% 46% 49% 44%;
+  background: var(--stamp-paper);
+  color: var(--stamp-ink);
+  transition: background-color .28s ease, border-color .28s ease, color .28s ease, translate .2s ease;
+}
+.airplane-socials__stamp svg { display: block; width: 72%; }
+.airplane-socials a:is(:hover, :focus-visible) .airplane-socials__stamp {
+  background: var(--stamp-highlight);
+  border-color: var(--stamp-accent);
+  color: var(--stamp-accent);
+  translate: 0 -1px;
+}
+.airplane-socials a:focus-visible { outline: none; }
+.airplane-socials a:focus-visible .airplane-socials__stamp { outline: 2px solid var(--stamp-accent); outline-offset: 2px; }
 .plane__body { position: absolute; width: 100%; height: 54%; top: 25%; border: 1px solid #736a5a; border-radius: 70% 95% 65% 38%; background: linear-gradient(170deg, #fffdf6, #e4ddcb); }
 .plane__tail { position: absolute; width: 22%; height: 57%; left: 2%; top: 3%; background: #ded8c9; clip-path: polygon(0 0, 40% 6%, 100% 100%, 15% 100%); }
 .plane__wing { position: absolute; background: #e7e0cf; width: 48%; height: 75%; clip-path: polygon(8% 0, 31% 0, 100% 100%, 0 74%); }
@@ -245,6 +283,7 @@ button:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 7px
 }
 @media (prefers-reduced-motion: reduce) {
   .skip-opening { display: none; }
+  .airplane-socials, .airplane-socials__stamp { transition: none; }
   .scene-controls, .scene-control-button { transition: none; }
   .sound-panel, .paper-navigation__panel { animation: none; }
   .paper-navigation__panel li > button { transition: none; }

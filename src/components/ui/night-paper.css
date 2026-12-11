@@ -90,6 +90,13 @@ html[data-theme="night"] {
 [data-theme="night"] .scene-control-button { background: var(--paper); }
 [data-theme="night"] :is(.sound-panel, .paper-navigation__panel) { --panel-sheen: #a1b6cf13; }
 [data-theme="night"] .sound-trigger { --settings-icon-paper: #718496; }
+[data-theme="night"] .airplane-socials {
+  --stamp-ink: #413b37;
+  --stamp-edge: #645b54c4;
+  --stamp-paper: #d8cdb878;
+  --stamp-highlight: #e9ddc7;
+  --stamp-accent: #68433a;
+}
 
 [data-theme="night"] :is(.sound-panel, .paper-navigation__panel)::before { border-color: var(--night-edge); }
 

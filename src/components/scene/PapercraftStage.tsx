@@ -460,7 +460,7 @@ export default function PapercraftStage() {
       {showCelestial && <HangingCelestial mode={skyMode} onDrop={setSkyLighting} />}
       <div className="scene-canvas">
         <ScrollPrelude />
-        <AirplaneRig />
+        <AirplaneRig showSocialLinks={showCelestial} />
       </div>
       <ScrollHint />
       <CloudMenuLayer menuRef={menuRef} onSelectSection={openSection} />

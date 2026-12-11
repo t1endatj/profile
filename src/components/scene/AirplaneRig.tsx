@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import AirplaneSocialLinks from "./AirplaneSocialLinks";
 import PaperAsset from "./PaperAsset";
 import { sceneAssets, type PaperImage } from "@/data/sceneAssets";
 
@@ -24,13 +25,13 @@ function Character({ seated = false }: { seated?: boolean }) {
   </span>;
 }
 
-export default function AirplaneRig() {
+export default function AirplaneRig({ showSocialLinks }: { showSocialLinks: boolean }) {
   return (
-    <div className="airplane-position" aria-hidden="true">
+    <div className="airplane-position">
       {/* Camera, character and wind get independent transform wrappers. */}
       <div className="airplane-entry" data-plane-entry>
       <div className="airplane-rig" data-plane>
-        <div className="swing-bay" data-swing-bay>
+        <div className="swing-bay" data-swing-bay aria-hidden="true">
           <div className={`swing-drop${sceneAssets.swingCharacter ? " swing-drop--illustrated" : ""}`} data-swing-drop
             style={{ "--swing-art-ratio": aspectRatio(sceneAssets.swingCharacter) } as CSSProperties}>
             <div className="swing-pivot" data-swing-pivot>
@@ -41,14 +42,14 @@ export default function AirplaneRig() {
             </div>
           </div>
         </div>
-        <div className="airplane-shell paper-shadow">
+        <div className="airplane-shell paper-shadow" aria-hidden="true">
           <PaperAsset src={sceneAssets.airplane} priority sizes="(max-width: 700px) 400vw, 300vw">
             <span className="plane__wing plane__wing--back" /><span className="plane__tail" />
             <span className="plane__body" /><span className="plane__wing plane__wing--front" />
           </PaperAsset>
         </div>
         {/* Align this mask to the window in the final plane artwork. */}
-        <div className="plane-window">
+        <div className="plane-window" aria-hidden="true">
           <div className="window-character" data-window-character>
             {sceneAssets.windowCharacter ? <div className="window-portrait" data-window-portrait style={{
               "--window-body-ratio": aspectRatio(sceneAssets.windowCharacter),
@@ -61,6 +62,7 @@ export default function AirplaneRig() {
             <PaperAsset src={sceneAssets.windowShutter} priority />
           </div>
         </div>
+        <AirplaneSocialLinks active={showSocialLinks} />
       </div>
       </div>
     </div>
